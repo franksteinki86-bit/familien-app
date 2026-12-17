@@ -6,6 +6,7 @@ const SB_URL='https://sczvfaaocaxpnwaxxbux.supabase.co';
 const SB_KEY='sb_publishable_UQiVaZIf6KSg8_hJ9TGlig_e7q0IHlC';
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const TABLE='fam_docs';
+const STANDALONE=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
 
 // ---------- kleine Datenbank-Schicht (gleiche Schnittstelle wie vorher) ----------
 const cache=new Map();           // col -> Map(id -> data)
@@ -66,8 +67,8 @@ function showAuth(state,info){
   if(!document.getElementById('auth-css')){const s=document.createElement('style');s.id='auth-css';s.textContent=css;document.head.appendChild(s)}
   authEl?.remove();
   const mail=localStorage.getItem('famMail')||'';
-  if(state==='mail')authEl=el(`<div id="auth"><form class="box"><div class="logo">🏡</div><h1>Familien-App</h1><p>Melde dich mit deiner E-Mail-Adresse an. Du bekommst einen Anmelde-Link per Mail. Das ist nur einmal pro Gerät nötig.</p><input type="email" id="au-m" autocomplete="email" placeholder="E-Mail-Adresse" required value="${mail.replace(/"/g,'')}"><button>Anmelde-Link schicken</button><div class="msg ${info?.err?'err':''}">${info?.text||''}</div></form></div>`);
-  else if(state==='sent')authEl=el(`<div id="auth"><form class="box"><div class="logo">✉️</div><h1>Schau in dein Postfach</h1><p>Wir haben eine Mail an <b>${mail.replace(/</g,'&lt;')}</b> geschickt. Tippe auf den Link darin. Steht in der Mail ein 6-stelliger Code, kannst du ihn auch hier eingeben.</p><input inputmode="numeric" autocomplete="one-time-code" id="au-c" placeholder="Code (optional)" maxlength="10"><button>Mit Code anmelden</button><button type="button" class="l" id="au-b">Andere E-Mail-Adresse</button><div class="msg ${info?.err?'err':''}">${info?.text||''}</div></form></div>`);
+  if(state==='mail')authEl=el(`<div id="auth"><form class="box"><div class="logo">🏡</div><h1>Familien-App</h1><p>Melde dich mit deiner E-Mail-Adresse an. Du bekommst eine Mail mit einem Code. Das ist nur einmal pro Gerät nötig.</p><input type="email" id="au-m" autocomplete="email" placeholder="E-Mail-Adresse" required value="${mail.replace(/"/g,'')}"><button>Code per Mail schicken</button><div class="msg ${info?.err?'err':''}">${info?.text||''}</div></form></div>`);
+  else if(state==='sent')authEl=el(`<div id="auth"><form class="box"><div class="logo">✉️</div><h1>Schau in dein Postfach</h1><p>Wir haben eine Mail an <b>${mail.replace(/</g,'&lt;')}</b> geschickt. ${STANDALONE?'<b>Bitte nicht auf den Link tippen</b>, sondern den Code aus der Mail hier eingeben. So bleibst du in dieser App angemeldet.':'Gib den Code aus der Mail hier ein oder tippe auf den Link darin.'}</p><input inputmode="numeric" autocomplete="one-time-code" id="au-c" placeholder="Code aus der Mail" maxlength="10"><button>Mit Code anmelden</button><button type="button" class="l" id="au-b">Andere E-Mail-Adresse</button><div class="msg ${info?.err?'err':''}">${info?.text||''}</div></form></div>`);
   else if(state==='deny')authEl=el(`<div id="auth"><div class="box"><div class="logo">🔒</div><h1>Nicht freigeschaltet</h1><p>Die Adresse <b>${(info||'').replace(/</g,'&lt;')}</b> gehört noch nicht zur Familie. Bitte Frank, sie freischalten zu lassen.</p><button id="au-o">Abmelden</button></div></div>`);
   else authEl=el(`<div id="auth"><div class="box"><div class="logo">🏡</div><h1>Familien-App</h1><p>${info||'Wird geladen …'}</p></div></div>`);
   document.body.appendChild(authEl);
