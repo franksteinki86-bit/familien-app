@@ -69,6 +69,12 @@ details.day.today .dl{background:var(--acc);color:#fff}details.day.today .dl sma
 .plan{padding:18px;margin-top:16px;display:grid;gap:10px}
 .plan h3{font-size:17px}
 .plan label{font-size:14px;color:var(--mut)}
+.dg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 4px}
+.dg button{font:inherit;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:12px;padding:6px 0;display:grid;gap:2px;cursor:pointer;font-size:12px}
+.dg button b{font-size:15px}.dg button.on{background:var(--pc,#c2417a);color:#fff;border-color:transparent}.dg button.td{outline:2px solid var(--acc);outline-offset:1px}
+.dtabs{display:flex;gap:6px;margin:10px 0}.dtabs button{flex:1;font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;padding:8px;background:var(--card2);color:var(--ink);cursor:pointer}.dtabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.dm{margin:10px 0 0}.dm h4{margin:0 0 4px;font-size:13px;color:var(--mut)}.dm ul{margin:0;padding-inline-start:18px;font-size:15px}.dm p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+#dietbox{margin-top:16px}#h-diet .dl2{font-size:14px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#h-diet .dl2 b{display:inline}
 .cat{margin:20px 4px 8px;font-size:13px;color:var(--mut);font-weight:700}
 .list{overflow:hidden}
 .it{display:flex;align-items:center;gap:12px;padding:8px 14px;border-top:1px solid var(--line);min-height:54px}
@@ -252,6 +258,7 @@ input[type=file]{font-size:15px;padding:10px 0}
   <section id="v-home" class="home">
     <div class="card wx" id="h-wx" hidden></div>
     <div class="card hero" id="h-meal"></div>
+    <div class="card" id="h-diet" hidden style="cursor:pointer"></div>
     <div class="card" id="h-ev"></div>
     <div class="card" id="h-todo"></div>
     <div class="card" id="h-bday"></div>
@@ -261,6 +268,7 @@ input[type=file]{font-size:15px;padding:10px 0}
 
   <section id="v-plan" hidden>
     <div class="days" id="days"></div>
+    <div class="card" id="dietbox" hidden></div>
     <div class="plan" id="planbox">
       <h3 id="plan-h">Neue Woche planen</h3>
       <p class="status" style="margin:0">Schreib Claude im Chat, zum Beispiel „Plane die Woche ab dem 4.1., gern mehr Fisch“. Claude trägt die Rezepte direkt hier ein, die Einkaufsliste entsteht automatisch.</p>
@@ -314,11 +322,12 @@ input[type=file]{font-size:15px;padding:10px 0}
       <input type="date" id="e-date" aria-label="Datum">
       <div class="g2"><label class="lb">Von<input type="time" id="e-time" aria-label="Beginn (optional)"></label><label class="lb">Bis<input type="time" id="e-end" aria-label="Ende (optional)"></label></div>
       <input type="text" id="e-place" placeholder="Wo? (optional)" aria-label="Ort">
+      <input type="text" id="e-note" placeholder="Notiz (optional)" aria-label="Notiz">
       <label class="lb">Wiederholen<select id="e-rep"><option value="">Nie</option><option value="FREQ=WEEKLY">Jede Woche</option><option value="FREQ=WEEKLY;INTERVAL=2">Alle 2 Wochen</option><option value="FREQ=MONTHLY">Jeden Monat</option><option value="FREQ=YEARLY">Jedes Jahr</option></select></label>
       <div><b style="font-size:14px">Wen betrifft es? <span style="font-weight:500;color:var(--mut)">(abhaken)</span></b><div class="pk" id="e-who" style="margin-top:8px"></div></div>
       <label class="gc"><input type="checkbox" id="e-car"> Unser Auto wird gebraucht</label>
       <label class="gc" id="gc-row" hidden><input type="checkbox" id="e-gcal" checked> Auch in Google Kalender „Family“ eintragen</label>
-      <div class="row"><button class="pri" id="e-save">Speichern</button></div>
+      <div class="row"><button class="pri" id="e-save">Speichern</button><button class="ghost" id="e-cancel" hidden>Abbrechen</button></div>
       <p class="status" id="e-st"></p>
     </details>
     <div class="row" style="margin-top:12px"><button class="ghost" id="past">Vergangene zeigen</button></div>
@@ -398,7 +407,7 @@ function weekLabel(){
   return nm+' · '+m.getDate()+'.'+(m.getMonth()+1)+'. – '+s.getDate()+'.'+(s.getMonth()+1)+'.';
 }
 
-function renderPlan(){
+function renderPlan(){try{renderDiet()}catch(e){}
   $('wk').textContent=weekLabel();
   const byDay={};meals.forEach(m=>byDay[m.day]=m);
   const t=ymd(today);
@@ -505,7 +514,7 @@ function evCard(e,t){
   return `<div class="ev${openEv===e.id?' open':''}" data-ev="${esc(e.id)}" style="--pc:${pcol(ps[0])}"><div class="tm">${esc(e.time||(e.end?'bis '+parse(e.end).getDate()+'.'+(parse(e.end).getMonth()+1)+'.':'ganztägig'))}</div><div class="tx"><h3>${esc(e.title)}</h3>
       <div>${ps.map(p=>`<span class="chip" style="--pc:${pcol(p)}">${esc(p)}</span>`).join('')}${e.gcal?'<span class="chip" style="--pc:#4285f4">Google</span>':''}${e.car?`<span class="chip" style="--pc:${carClash(e)?'#d63a24':'#475569'}">${carClash(e)?'Auto doppelt gebraucht!':'Auto'}</span>`:''}${e.rrule?'<span class="rp"> ↻ wiederkehrend</span>':''}</div>
       ${e.place?`<p>${esc(e.place)}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}
-      <div class="ed">${PEOPLE.map(p=>`<button aria-pressed="${ps.includes(p[0])}" data-tog="${p[0]}" style="--pc:${p[1]}"><span class="ck"></span>${p[0]}</button>`).join('')}<button data-evcar="1" aria-pressed="${!!e.car}" style="--pc:#475569"><span class="ck"></span>Auto</button>${e.occ?'<button data-evskip="1">Nur diesmal entfernen</button>':''}<button data-evdel="1">${e.occ?'Ganze Serie löschen':'Löschen'}</button></div></div></div>`;
+      <div class="ed"><button data-evedit="1" style="font-weight:700">✎ Bearbeiten</button>${PEOPLE.map(p=>`<button aria-pressed="${ps.includes(p[0])}" data-tog="${p[0]}" style="--pc:${p[1]}"><span class="ck"></span>${p[0]}</button>`).join('')}<button data-evcar="1" aria-pressed="${!!e.car}" style="--pc:#475569"><span class="ck"></span>Auto</button>${e.occ?'<button data-evskip="1">Nur diesmal entfernen</button>':''}<button data-evdel="1">${e.occ?'Ganze Serie löschen':'Löschen'}</button></div></div></div>`;
 }
 const sortEv=(a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''));
 function renderMonth(){
@@ -568,6 +577,7 @@ $('cal').addEventListener('click',async e=>{
     try{await db.collection('events').doc(ev.id).update({persons:ev.persons})}catch(er){setStatus('Konnte nicht speichern.')}return}
   if(e.target.closest('[data-evcar]')&&db){ev.car=!ev.car;renderCal();renderHome();try{await db.collection('events').doc(ev.id).update({car:ev.car})}catch(er){setStatus('Konnte nicht speichern.')}return}
   if(e.target.closest('[data-evskip]')&&db){const ds=occId.split('@')[1];const ex=[...new Set([...(ev.exdates||[]),ds])];ev.exdates=ex;renderCal();renderHome();try{await db.collection('events').doc(ev.id).update({exdates:ex})}catch(er){setStatus('Konnte nicht speichern.')}return}
+  if(e.target.closest('[data-evedit]')){startEdit(ev);return}
   if(e.target.closest('[data-evdel]')&&db){if(await ask((ev.rrule?'Alle Termine der Serie „':'Termin „')+ev.title+'“ löschen?'))db.collection('events').doc(ev.id).delete().catch(()=>setStatus('Konnte nicht löschen.'));return}
   openEv=openEv===occId?null:occId;renderCal();
 });
@@ -575,14 +585,35 @@ function renderNewWho(){$('e-who').innerHTML=PEOPLE.map(p=>`<button aria-pressed
 $('e-who').onclick=e=>{const b=e.target.closest('[data-nw]');if(!b)return;newWho.has(b.dataset.nw)?newWho.delete(b.dataset.nw):newWho.add(b.dataset.nw);newWho.touched=true;renderNewWho()};
 $('e-title').addEventListener('input',()=>{if(!newWho.touched){newWho=new Set(guess($('e-title').value));renderNewWho()}});
 $('e-date').value=ymd(today);
+let editId=null;
+function splitNote(n){const m=String(n||'').match(/^bis (\d{1,2}:\d{2})(?: · )?(.*)$/);return m?{end:m[1].padStart(5,'0'),rest:m[2]}:{end:'',rest:String(n||'')}}
+function editUi(on){$('add-h').textContent=on?'Termin bearbeiten':'+ Termin eintragen';$('e-save').textContent=on?'Änderungen speichern':'Speichern';$('e-cancel').hidden=!on}
+function resetForm(){editId=null;editUi(false);$('e-title').value='';$('e-time').value='';$('e-end').value='';$('e-place').value='';$('e-note').value='';$('e-rep').value='';$('e-car').checked=false;newWho=new Set();newWho.touched=false;renderNewWho()}
+function startEdit(ev){
+  editId=ev.id;const n=splitNote(ev.note);
+  $('e-title').value=ev.title||'';$('e-date').value=ev.date||'';$('e-time').value=ev.time||'';$('e-end').value=n.end;$('e-place').value=ev.place||'';$('e-note').value=n.rest;
+  const sel=$('e-rep');[...sel.querySelectorAll('[data-cur]')].forEach(o=>o.remove());
+  if(ev.rrule&&![...sel.options].some(o=>o.value===ev.rrule)){const o=document.createElement('option');o.value=ev.rrule;o.textContent='Wie bisher (wiederkehrend)';o.dataset.cur='1';sel.appendChild(o)}
+  sel.value=ev.rrule||'';$('e-car').checked=!!ev.car;newWho=new Set(ev.persons||[]);newWho.touched=true;renderNewWho();
+  editUi(true);$('e-st').textContent=ev.rrule?'Änderungen gelten für die ganze Serie. Datum = erster Termin der Serie.':'';
+  $('addbox').open=true;setTimeout(()=>{$('addbox').scrollIntoView({block:'start',behavior:'smooth'});$('e-title').focus()},50);
+}
+$('e-cancel').onclick=()=>{resetForm();$('e-st').textContent='';$('addbox').open=false};
 $('e-save').onclick=async()=>{
   const title=$('e-title').value.trim(),date=$('e-date').value;if(!title||!date||!db)return;
+  if(editId){
+    const time=$('e-time').value||'',endT=$('e-end').value||'',rest=$('e-note').value.trim().slice(0,200);
+    const patch={title:title.slice(0,120),date,time,place:$('e-place').value.trim().slice(0,120),note:(endT&&time?'bis '+endT+(rest?' · '+rest:''):rest),persons:newWho.size?[...newWho]:guess(title),rrule:$('e-rep').value||'',car:$('e-car').checked};
+    $('e-save').disabled=true;$('e-st').textContent='Speichere …';
+    try{await db.collection('events').doc(editId).update(patch);$('e-st').textContent='Geändert.';resetForm();setTimeout(()=>{$('addbox').open=false;$('e-st').textContent=''},1500)}
+    catch(er){$('e-st').textContent='Konnte nicht speichern.'}
+    $('e-save').disabled=false;return}
   const persons=newWho.size?[...newWho]:guess(title);
   const time=$('e-time').value||'',endT=$('e-end').value||'',place=$('e-place').value.trim().slice(0,120);
   const wantG=mcp&&!$('gc-row').hidden&&$('e-gcal').checked;
   $('e-save').disabled=true;$('e-st').textContent='Speichere …';
   let ref;
-  const rr=$('e-rep').value,car=$('e-car').checked;try{ref=await db.collection('events').add({title:title.slice(0,120),date,time,note:endT&&time?'bis '+endT:'',place,persons,source:'app',at:Date.now(),...(rr?{rrule:rr}:{}),...(car?{car:true}:{})})}
+  const rr=$('e-rep').value,car=$('e-car').checked;try{ref=await db.collection('events').add({title:title.slice(0,120),date,time,note:(()=>{const r=$('e-note').value.trim().slice(0,200);return endT&&time?'bis '+endT+(r?' · '+r:''):r})(),place,persons,source:'app',at:Date.now(),...(rr?{rrule:rr}:{}),...(car?{car:true}:{})})}
   catch(er){$('e-save').disabled=false;$('e-st').textContent='Konnte nicht speichern ('+(er&&er.code||'Fehler')+').';return}
   let msg='Gespeichert.';
   if(wantG){
@@ -595,7 +626,7 @@ $('e-save').onclick=async()=>{
     }catch(er){const c=er&&er.code;msg='In der App gespeichert. Google Kalender: '+(c==='needs_reauth'?'Verbindung abgelaufen, bitte in claude.ai unter Einstellungen → Connectors neu verbinden.':c==='server_not_connected'?'ist in deinem Claude-Konto nicht verbunden.':c==='not_in_manifest'||c==='approval_required'?'nicht erlaubt. Beim nächsten Mal „Zulassen“ tippen.':c==='tool_error'?'hat abgelehnt (fehlt dir der Zugriff auf „Family“?).':c==='server_unavailable'||c==='upstream_error'?'keine Antwort. Bitte dort nachsehen, bevor du es nochmal versuchst.':'Fehler ('+(c||'unbekannt')+').')}
   }
   $('e-st').textContent=msg;$('e-save').disabled=false;
-  $('e-title').value='';$('e-time').value='';$('e-end').value='';$('e-place').value='';$('e-rep').value='';$('e-car').checked=false;newWho=new Set();newWho.touched=false;renderNewWho();setTimeout(()=>{$('addbox').open=false;$('e-st').textContent=''},2500);
+  resetForm();setTimeout(()=>{$('addbox').open=false;$('e-st').textContent=''},2500);
 };
 $('past').onclick=()=>{showPast=!showPast;$('past').textContent=showPast?'Anstehende zeigen':'Vergangene zeigen';renderCal()};
 renderWho();renderNewWho();
@@ -610,7 +641,41 @@ const tdMatch=x=>who==='Alle'||!(x.who||[]).length||(x.who||[]).includes(who)||(
 function tdRow(x){const ps=x.who||[],du=dueTxt(x.due);return `<div class="td${x.done?' done':''}"><input type="checkbox" data-td="${esc(x.id)}"${x.done?' checked':''} aria-label="Erledigt"><div class="tx">${esc(x.title)}${du||x.group?`<small class="${x.due&&x.due<ymd(today)&&!x.done?'late':''}">${esc([x.group,du].filter(Boolean).join(' · '))}</small>`:''}</div><span>${ps.map(p=>`<i class="mav" style="--pc:${pcol(p)}">${ini(p)}</i>`).join('')}</span><button class="x" data-tdx="${esc(x.id)}" aria-label="Löschen">✕</button></div>`}
 const sortTd=(a,b)=>(a.done-b.done)||((a.due||'9')).localeCompare(b.due||'9')||(a.at||0)-(b.at||0);
 function nextBdays(){const t=parse(ymd(today));return BDAYS.map(([n,b])=>{const[by,bm,bd]=b.split('-').map(Number);let d=new Date(t.getFullYear(),bm-1,bd);if(d<t)d=new Date(t.getFullYear()+1,bm-1,bd);return{n,d,age:d.getFullYear()-by,days:Math.round((d-t)/864e5)}}).sort((a,b)=>a.days-b.days)}
-function renderHome(){
+let diet=null,dietDays={},dietTab=null;
+const dietOn=()=>diet&&Array.isArray(diet.concepts)&&diet.concepts.length&&(who==='Alle'||who===diet.owner);
+function dietK(d){const x=dietDays[d];return x&&x.k?x.k:0}
+function dietMeals(k,full){const c=diet.concepts[k-1];if(!c)return '';return c.meals.map(m=>`<div class="dm"><h4>${esc(m.slot)}</h4><ul>${m.items.map(i=>`<li>${esc(i)}</li>`).join('')}</ul>${full&&m.note?`<p>${esc(m.note)}</p>`:''}</div>`).join('')}
+function renderDiet(){
+  const b=$('dietbox');if(!dietOn()){b.hidden=true;return}b.hidden=false;
+  const pc=pcol(diet.owner),t=ymd(today),days=[0,1,2,3,4,5,6].map(i=>ymd(addDays(parse(week),i)));
+  const tabN=dietTab||dietK(t)||1;
+  b.innerHTML=`<h2 style="font-size:13px;color:var(--mut);font-weight:700;margin:0 0 4px">${esc(diet.title||'Ernährungsplan')} von ${esc(diet.owner)}</h2>
+  <p class="status" style="margin:0">Tippe auf einen Tag, um das Konzept festzulegen (– → 1 → 2 → 3).</p>
+  <div class="dg" style="--pc:${pc}">${days.map((d,i)=>{const k=dietK(d);return `<button data-dd="${d}" class="${k?'on':''}${d===t?' td':''}"><span>${DAYS[i].slice(0,2)}</span><b>${k||'–'}</b></button>`}).join('')}</div>
+  <div class="dtabs">${diet.concepts.map((c,i)=>`<button data-dt="${i+1}" aria-pressed="${tabN===i+1}">${esc(c.name)}</button>`).join('')}</div>
+  ${dietMeals(tabN,true)}
+  ${(diet.general||[]).length?`<p class="tip" style="margin-top:12px">${diet.general.map(esc).join('<br>')}</p>`:''}
+  <div class="row" style="margin-top:12px"><button class="ghost" id="diet-shop">Zutaten der Woche auf die Einkaufsliste</button></div><p class="status" id="diet-st" style="margin:6px 0 0"></p>`;
+}
+$('dietbox').addEventListener('click',async e=>{
+  const dd=e.target.closest('[data-dd]');if(dd&&db){const d=dd.dataset.dd,k=(dietK(d)+1)%((diet.concepts.length)+1);dietDays[d]={date:d,k};if(k)dietTab=k;renderDiet();renderHome();
+    try{k?await db.collection('dietdays').doc(d).set({date:d,k,at:Date.now()}):await db.collection('dietdays').doc(d).delete()}catch(er){setStatus('Konnte nicht speichern.')}return}
+  const dt=e.target.closest('[data-dt]');if(dt){dietTab=Number(dt.dataset.dt);renderDiet();return}
+  if(e.target.id==='diet-shop'&&db){
+    const ks=new Set([0,1,2,3,4,5,6].map(i=>dietK(ymd(addDays(parse(week),i)))).filter(Boolean));
+    if(!ks.size){$('diet-st').textContent='Erst bei den Tagen ein Konzept festlegen.';return}
+    const want=[...new Set([...[...ks].flatMap(k=>(diet.shopping||[])[k-1]||[]),...(diet.basics||[])])];
+    const have=new Set(extras.map(x=>String(x.n).toLowerCase()));const add=want.filter(n=>!have.has(('Für '+diet.owner+': '+n).toLowerCase()));
+    for(const n of add)await db.collection('extras').add({week,n:'Für '+diet.owner+': '+n,done:false,at:Date.now()});
+    $('diet-st').textContent=add.length?add.length+' Artikel auf die Einkaufsliste gesetzt.':'Steht schon alles auf der Liste.'}
+});
+function renderHomeDiet(){
+  const c=$('h-diet');if(!dietOn()){c.hidden=true;return}const k=dietK(ymd(today));
+  c.hidden=false;const pc=pcol(diet.owner);
+  c.innerHTML=`<h2>${esc(diet.owner)} heute<a>Plan</a></h2>`+(k?`<div class="dl2"><span class="chip" style="--pc:${pc}">${esc(diet.concepts[k-1].name)}</span></div>`+diet.concepts[k-1].meals.map(m=>`<p class="dl2"><b>${esc(m.slot)}:</b> ${esc(m.items.filter(i=>!/nach Wahl/.test(i)).join(', '))}</p>`).join(''):'<p class="dl2" style="color:var(--mut)">Für heute ist noch kein Konzept festgelegt. Tippen zum Auswählen.</p>');
+}
+$('h-diet').onclick=()=>{dietTab=dietK(ymd(today))||dietTab;setTab('plan');setTimeout(()=>$('dietbox').scrollIntoView({block:'start',behavior:'smooth'}),60)};
+function renderHome(){renderHomeDiet();
   const t=ymd(today),tm=ymd(addDays(today,1));
   const m=todayMeal;
   $('h-meal').innerHTML=`<h2>Heute Abend</h2>`+(m?`<h3>${esc(m.title)}</h3><p>${esc(m.time?m.time+' Min.':'')}${m.note?' · '+esc(m.note):''}</p>`:`<h3>Noch nichts geplant</h3><p>Neue Rezepte einfach bei Claude im Chat bestellen</p>`);
@@ -906,6 +971,8 @@ db=DB;
   loadWx();setInterval(()=>{if(!document.hidden)loadWx()},60*60*1000);
   db.doc('settings/lock').onSnapshot(s=>{const d=s.exists?s.data():null;lockCfg=d&&d.hash?d:null;try{localStorage.setItem('lockOn',lockCfg?'1':'0')}catch(e){}
     if(!lockCfg){if(['unlock'].includes(pinMode)&&!$('lock').hidden&&!s.metadata.fromCache)hideLock()}else if(!unlocked&&!['new1','new2','chg','rem'].includes(pinMode))showLock('unlock')},()=>{});
+  db.doc('settings/diet').onSnapshot(s=>{diet=s.exists?s.data():null;renderDiet();renderHome()},()=>{});
+  db.collection('dietdays').onSnapshot(s=>{dietDays={};s.docs.forEach(d=>{dietDays[d.id]=d.data()});renderDiet();renderHome()},()=>{});
   db.collection('todos').onSnapshot(s=>{todos=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.title);renderTodos();renderHome()},()=>{});
   db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.text);renderNotes();renderHome()},()=>{});
   db.collection('contacts').onSnapshot(s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.name);renderContacts()},()=>{});
