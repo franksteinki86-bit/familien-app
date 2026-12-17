@@ -86,6 +86,8 @@ details.day.today .dl{background:var(--acc);color:#fff}details.day.today .dl sma
 .it .q{font-weight:700}
 .it small{display:block;color:var(--mut);font-size:12px}
 .it.done label{text-decoration:line-through;color:var(--mut)}
+.it .reo{min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
+#undo{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:60;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;gap:14px;align-items:center;font-size:14px;box-shadow:0 8px 30px #0004;max-width:92vw}#undo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}#undo button{background:none;border:0;color:var(--acc);font:inherit;font-weight:700;cursor:pointer;padding:4px}
 .it .x{background:transparent;min-height:36px;padding:0 10px;color:var(--mut)}
 .add{display:flex;gap:8px;margin-bottom:6px}
 .add button{flex:none}
@@ -455,8 +457,12 @@ function renderShop(){
   items.forEach(i=>{const g=i.basic?'Haben wir meist (kurz prüfen)':i.c;(groups[g]=groups[g]||[]).push({...i,done:!!checks[i.k],type:'a'})});
   extras.forEach(e=>{(groups['Eigene Artikel']=groups['Eigene Artikel']||[]).push({k:e.id,n:e.n,done:!!e.done,type:'e'})});
   const order=['Eigene Artikel',...CATS,'Haben wir meist (kurz prüfen)'];
+  const doneRows=[];order.forEach(g=>(groups[g]||[]).forEach(i=>{if(i.done)doneRows.push(i)}));
+  const rowHtml=i=>{const id='c-'+i.type+'-'+i.k;const q=i.type==='a'&&i.q?`<span class="q">${esc(amt(i.q,i.u))}</span> `:'';const sub=i.type==='a'?`<small>für ${esc([...i.days].join(', '))}</small>`:'';
+    return `<div class="it done"><input type="checkbox" id="${esc(id)}" data-t="${i.type}" data-k="${esc(i.k)}" checked><label for="${esc(id)}">${q}${esc(i.n)}${sub}</label><button class="ghost reo" data-reo="${i.type}" data-k="${esc(i.k)}">↩ Wieder offen</button></div>`};
+  const doneHtml=doneRows.length?`<h3 class="cat">Erledigt (${doneRows.length})<a id="done-tg" style="float:right;color:var(--acc);cursor:pointer">${hideDone?'Zeigen':'Ausblenden'}</a></h3>`+(hideDone?'':`<div class="list">${doneRows.sort((a,b)=>a.n.localeCompare(b.n,'de')).map(rowHtml).join('')}</div><div class="row" style="margin-top:8px"><button class="ghost" id="reo-all">Alle wieder auf offen</button></div>`):'';
   $('shop').innerHTML=order.filter(g=>groups[g]).map(g=>{
-    const rows=groups[g].filter(i=>!(hideDone&&i.done)).sort((a,b)=>a.done-b.done||a.n.localeCompare(b.n,'de'));
+    const rows=groups[g].filter(i=>!i.done).sort((a,b)=>a.n.localeCompare(b.n,'de'));
     if(!rows.length)return '';
     return `<h3 class="cat">${esc(g)}</h3><div class="list">`+rows.map(i=>{
       const id='c-'+i.type+'-'+i.k;
@@ -464,7 +470,7 @@ function renderShop(){
       const sub=i.type==='a'?`<small>für ${esc([...i.days].join(', '))}</small>`:'';
       return `<div class="it${i.done?' done':''}"><input type="checkbox" id="${esc(id)}" data-t="${i.type}" data-k="${esc(i.k)}"${i.done?' checked':''}><label for="${esc(id)}">${q}${esc(i.n)}${sub}</label>${i.type==='e'?`<button class="x" data-rm="${esc(i.k)}" aria-label="Entfernen">✕</button>`:''}</div>`
     }).join('')+'</div>';
-  }).join('');
+  }).join('')+doneHtml;
 }
 
 // --- Personen & Termine ---
@@ -893,14 +899,29 @@ function subscribe(){
 $('prev').onclick=()=>{autoJump=false;week=ymd(addDays(parse(week),-7));renderPlan.did=false;subscribe()};
 $('next').onclick=()=>{autoJump=false;week=ymd(addDays(parse(week),7));renderPlan.did=false;subscribe()};
 
-$('shop').addEventListener('change',async e=>{
-  const c=e.target;if(!c.dataset||!c.dataset.k||!db)return;
+async function setDone(t,k,v){
+  if(!db)return;
   try{
-    if(c.dataset.t==='a'){checks[c.dataset.k]=c.checked;renderShop();await db.collection('checks').doc(week+'_'+c.dataset.k).set({week,key:c.dataset.k,done:c.checked})}
-    else{const x=extras.find(x=>x.id===c.dataset.k);if(x){x.done=c.checked;renderShop();await db.collection('extras').doc(x.id).update({done:c.checked})}}
+    if(t==='a'){checks[k]=v;renderShop();await db.collection('checks').doc(week+'_'+k).set({week,key:k,done:v})}
+    else{const x=extras.find(x=>x.id===k);if(x){x.done=v;renderShop();await db.collection('extras').doc(x.id).update({done:v})}}
   }catch(er){setStatus('Konnte nicht speichern ('+(er&&er.code||'Fehler')+').')}
+}
+let undoT=null;
+function showUndo(t,k,name){
+  let u=$('undo');if(!u){u=document.createElement('div');u.id='undo';document.body.appendChild(u)}
+  u.innerHTML=`<span>„${esc(name)}“ abgehakt</span><button>Rückgängig</button>`;u.hidden=false;
+  u.querySelector('button').onclick=()=>{u.hidden=true;setDone(t,k,false)};
+  clearTimeout(undoT);undoT=setTimeout(()=>{u.hidden=true},5000);
+}
+$('shop').addEventListener('change',e=>{
+  const c=e.target;if(!c.dataset||!c.dataset.k)return;
+  if(c.checked){const k=c.dataset.k,n=c.dataset.t==='e'?(extras.find(x=>x.id===k)||{}).n:(shopItems().find(i=>i.k===k)||{}).n;showUndo(c.dataset.t,k,n||'Artikel')}
+  setDone(c.dataset.t,c.dataset.k,c.checked);
 });
 $('shop').addEventListener('click',async e=>{
+  const r=e.target.closest('[data-reo]');if(r){setDone(r.dataset.reo,r.dataset.k,false);return}
+  if(e.target.id==='done-tg'){hideDone=!hideDone;renderShop();return}
+  if(e.target.id==='reo-all'){const its=shopItems().filter(i=>checks[i.k]),ex=extras.filter(x=>x.done);if(!(await ask((its.length+ex.length)+' erledigte Artikel wieder auf offen stellen?')))return;for(const i of its)await setDone('a',i.k,false);for(const x of ex)await setDone('e',x.id,false);return}
   const b=e.target.closest('[data-rm]');if(!b||!db)return;
   try{await db.collection('extras').doc(b.dataset.rm).delete()}catch(er){setStatus('Konnte nicht löschen.')}
 });
@@ -911,7 +932,7 @@ async function addExtra(){
 }
 $('add').onclick=addExtra;
 $('extra').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addExtra()}});
-$('clear').onclick=()=>{hideDone=!hideDone;$('clear').textContent=hideDone?'Erledigte zeigen':'Erledigte ausblenden';renderShop()};
+$('clear').hidden=true;
 $('copy').onclick=async()=>{
   const items=shopItems().filter(i=>!checks[i.k]).map(i=>'- '+(i.q?amt(i.q,i.u)+' ':'')+i.n);
   const ex=extras.filter(e=>!e.done).map(e=>'- '+e.n);
