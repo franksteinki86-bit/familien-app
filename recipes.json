@@ -1,0 +1,2601 @@
+{
+"version": 1,
+"note": "Alle Rezepte sind gluten- und laktosefrei, wenn die genannten Produkte verwendet werden.",
+"recipes": [
+{
+"title": "Spaghetti Bolognese (glutenfrei)",
+"time": 35,
+"note": "Klassiker, mit glutenfreien Nudeln",
+"ingredients": [
+{
+"n": "Spaghetti glutenfrei",
+"q": 400,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Rinderhackfleisch",
+"q": 400,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Passierte Tomaten",
+"q": 500,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Tomatenmark",
+"q": 1,
+"u": "EL",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Zwiebel und Möhren fein würfeln und in Öl andünsten.",
+"Hackfleisch zugeben und krümelig braten.",
+"Tomatenmark kurz mitrösten, passierte Tomaten zugeben und 20 Minuten köcheln lassen.",
+"Nudeln nach Packung kochen.",
+"Babyportion vor dem Salzen abnehmen, Rest abschmecken."
+],
+"kids": "Soße fein pürieren, wenn Gemüsestücke stören.",
+"baby": "Soße ohne Salz fein pürieren und mit etwas Nudel mischen.",
+"tags": [
+"Fleisch",
+"Nudeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Hähnchen-Reis-Pfanne mit Paprika",
+"time": 30,
+"note": "",
+"ingredients": [
+{
+"n": "Hähnchenbrustfilet",
+"q": 400,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Reis",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Paprika rot",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zucchini",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 500,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Paprikapulver edelsüß",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Reis in Brühe garen.",
+"Hähnchen würfeln und in Öl anbraten.",
+"Paprika und Zucchini würfeln, mitbraten.",
+"Mit Paprikapulver würzen und Reis untermischen."
+],
+"kids": "Gemüse in kleinen Würfeln, die Kinder dürfen Paprika vorher naschen.",
+"baby": "Reis und weiches Gemüse ungesalzen zerdrücken, Hähnchen sehr fein zupfen.",
+"tags": [
+"Fleisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Ofenkartoffeln mit Kräuterquark (laktosefrei)",
+"time": 45,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Kartoffeln festkochend",
+"q": 1000,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Magerquark laktosefrei",
+"q": 500,
+"u": "g",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Schnittlauch",
+"q": 1,
+"u": "Bund",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Salatgurke",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Ofen auf 200 °C vorheizen.",
+"Kartoffeln halbieren, mit Öl mischen und 35 Minuten backen.",
+"Quark mit etwas Wasser glatt rühren, Schnittlauch unterheben.",
+"Gurke in Sticks schneiden."
+],
+"kids": "Gurkensticks zum Dippen.",
+"baby": "Weiche Kartoffel ohne Schale mit etwas Quark zerdrücken.",
+"tags": [
+"Vegetarisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Lachs aus dem Ofen mit Kartoffeln und Brokkoli",
+"time": 35,
+"note": "Fisch",
+"ingredients": [
+{
+"n": "Lachsfilet",
+"q": 500,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Kartoffeln festkochend",
+"q": 800,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Brokkoli",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zitrone",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln würfeln, mit Öl auf ein Blech geben und 25 Minuten bei 200 °C backen.",
+"Lachs dazulegen, mit Zitrone beträufeln und 15 Minuten mitgaren.",
+"Brokkoli 6 Minuten dämpfen."
+],
+"kids": "Lachs gründlich auf Gräten prüfen.",
+"baby": "Lachs ungesalzen fein zerdrücken, mit Kartoffel und Brokkoli mischen.",
+"tags": [
+"Fisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Kartoffel-Möhren-Suppe",
+"time": 35,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Kartoffeln mehligkochend",
+"q": 800,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 4,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 1000,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Kokosmilch",
+"q": 200,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Gemüse würfeln und in Öl andünsten.",
+"Mit Brühe aufgießen und 20 Minuten köcheln.",
+"Babyportion abnehmen, Rest mit Kokosmilch pürieren und abschmecken."
+],
+"kids": "Mit glutenfreien Croutons oder Reiswaffeln zum Reinbröseln.",
+"baby": "Ungesalzen fein pürieren.",
+"tags": [
+"Vegetarisch",
+"Suppe"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Chili sin Carne mit Reis",
+"time": 40,
+"note": "vegetarisch, mild",
+"ingredients": [
+{
+"n": "Kidneybohnen",
+"q": 1,
+"u": "Dose",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Mais",
+"q": 1,
+"u": "Dose",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Stückige Tomaten",
+"q": 1,
+"u": "Dose",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Paprika rot",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Reis",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Kreuzkümmel",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Reis kochen.",
+"Zwiebel und Paprika würfeln und andünsten.",
+"Tomaten, abgespülte Bohnen und Mais zugeben, 15 Minuten köcheln.",
+"Mild würzen und mit Reis servieren."
+],
+"kids": "Kinder streuen sich Mais selbst drüber.",
+"baby": "Bohnen und Reis ungesalzen weich zerdrücken.",
+"tags": [
+"Vegetarisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Putengeschnetzeltes mit Reis",
+"time": 30,
+"note": "",
+"ingredients": [
+{
+"n": "Putenbrust",
+"q": 500,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Champignons",
+"q": 250,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Kochsahne laktosefrei",
+"q": 200,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Reis",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 200,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Reis kochen.",
+"Pute in Streifen schneiden und anbraten.",
+"Zwiebel und Pilze mitbraten.",
+"Mit Brühe und Sahne ablöschen, kurz köcheln."
+],
+"kids": "Pilze klein schneiden oder weglassen.",
+"baby": "Reis mit fein zerkleinerter Pute und etwas Soße ohne Salz.",
+"tags": [
+"Fleisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Gemüse-Frittata aus dem Ofen",
+"time": 30,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Eier",
+"q": 8,
+"u": "Stück",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Kartoffeln festkochend",
+"q": 400,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Paprika rot",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zucchini",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Frühlingszwiebeln",
+"q": 3,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln in dünne Scheiben schneiden und in Öl 10 Minuten braten.",
+"Gemüse zugeben und kurz mitbraten.",
+"Eier verquirlen, darübergießen und bei 180 °C 15 Minuten im Ofen stocken lassen."
+],
+"kids": "In Stücke schneiden wie Pizza.",
+"baby": "Gut durchgegarte Stücke in Fingerform anbieten.",
+"tags": [
+"Vegetarisch",
+"Eier"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Fischstäbchen selbst gemacht mit Kartoffelpüree",
+"time": 40,
+"note": "Fisch, Panade glutenfrei",
+"ingredients": [
+{
+"n": "Seelachsfilet",
+"q": 500,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Paniermehl glutenfrei",
+"q": 100,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Eier",
+"q": 2,
+"u": "Stück",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Kartoffeln mehligkochend",
+"q": 1000,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Milch laktosefrei",
+"q": 150,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Erbsen tiefgekühlt",
+"q": 300,
+"u": "g",
+"c": "Tiefkühl",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln kochen und mit Milch stampfen.",
+"Fisch in Streifen schneiden, durch Ei und Paniermehl ziehen.",
+"In Öl goldbraun braten oder bei 200 °C 15 Minuten backen.",
+"Erbsen 5 Minuten kochen."
+],
+"kids": "Kinder panieren mit.",
+"baby": "Fisch ohne Panade dämpfen und zerdrücken, Püree ohne Salz.",
+"tags": [
+"Fisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Hähnchen-Gemüse-Curry mit Reis",
+"time": 35,
+"note": "mild",
+"ingredients": [
+{
+"n": "Hähnchenbrustfilet",
+"q": 400,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Kokosmilch",
+"q": 400,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Brokkoli",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Currypulver mild",
+"q": 2,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Reis",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Reis kochen.",
+"Hähnchen würfeln und anbraten.",
+"Gemüse zugeben, mit Curry bestäuben.",
+"Kokosmilch zugießen und 12 Minuten köcheln."
+],
+"kids": "Curry sehr mild halten.",
+"baby": "Reis mit weichem Gemüse und Kokossoße ohne Salz zerdrücken.",
+"tags": [
+"Fleisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Kartoffelpuffer mit Apfelmus",
+"time": 35,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Kartoffeln festkochend",
+"q": 1000,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Eier",
+"q": 2,
+"u": "Stück",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Maisstärke",
+"q": 3,
+"u": "EL",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Apfelmus",
+"q": 1,
+"u": "Glas",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Rapsöl",
+"q": 6,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln und Zwiebel reiben, gut ausdrücken.",
+"Mit Eiern und Stärke mischen.",
+"Kleine Puffer in Öl goldbraun ausbacken.",
+"Mit Apfelmus servieren."
+],
+"kids": "Kleine Puffer in Mundgröße.",
+"baby": "Weiche Puffer-Stücke ohne Salz mit Apfelmus.",
+"tags": [
+"Vegetarisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Reispfanne mit Ei und Erbsen",
+"time": 25,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Reis",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Eier",
+"q": 4,
+"u": "Stück",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Erbsen tiefgekühlt",
+"q": 200,
+"u": "g",
+"c": "Tiefkühl",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Mais",
+"q": 1,
+"u": "Dose",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Sojasoße glutenfrei (Tamari)",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Reis kochen und abkühlen lassen.",
+"Möhren würfeln und anbraten, Erbsen und Mais zugeben.",
+"Reis untermischen, Eier darin stocken lassen.",
+"Mit Tamari abschmecken."
+],
+"kids": "Bunte Pfanne, Kinder suchen Erbsen.",
+"baby": "Ohne Sojasoße, Ei gut durchgaren.",
+"tags": [
+"Vegetarisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Gefüllte Paprika mit Hack und Reis",
+"time": 50,
+"note": "",
+"ingredients": [
+{
+"n": "Paprika",
+"q": 4,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Rinderhackfleisch",
+"q": 300,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Reis",
+"q": 100,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Passierte Tomaten",
+"q": 500,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Reis halbgar kochen.",
+"Hack mit Zwiebel anbraten, mit Reis mischen.",
+"Paprika füllen, in eine Form mit Tomaten setzen.",
+"Bei 180 °C 30 Minuten backen."
+],
+"kids": "Halbe Paprika für die Kinder.",
+"baby": "Füllung ungesalzen fein zerkleinern.",
+"tags": [
+"Fleisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Gemüse-Bratkartoffeln mit Spiegelei",
+"time": 30,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Kartoffeln festkochend",
+"q": 1000,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Eier",
+"q": 5,
+"u": "Stück",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Paprika",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Gewürzgurken",
+"q": 1,
+"u": "Glas",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln kochen, abkühlen lassen und in Scheiben schneiden.",
+"In Öl knusprig braten, Zwiebel und Paprika zugeben.",
+"Spiegeleier braten."
+],
+"kids": "Gewürzgurken als Beilage.",
+"baby": "Ei vollständig durchbraten, Kartoffel weich zerdrücken.",
+"tags": [
+"Vegetarisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Linsen-Kartoffel-Eintopf",
+"time": 45,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Rote Linsen",
+"q": 200,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Kartoffeln festkochend",
+"q": 500,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 3,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Lauch",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 1200,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Gemüse würfeln und andünsten.",
+"Linsen und Brühe zugeben, 20 Minuten köcheln.",
+"Babyportion abnehmen, Rest abschmecken."
+],
+"kids": "Mit einem Klecks laktosefreiem Joghurt.",
+"baby": "Ungesalzen fein pürieren.",
+"tags": [
+"Vegetarisch",
+"Suppe"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Hähnchenschenkel mit Ofengemüse",
+"time": 50,
+"note": "",
+"ingredients": [
+{
+"n": "Hähnchenschenkel",
+"q": 4,
+"u": "Stück",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Kartoffeln festkochend",
+"q": 600,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 3,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Kürbis Hokkaido",
+"q": 500,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Rosmarin",
+"q": 2,
+"u": "Zweig",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Gemüse grob würfeln, mit Öl und Rosmarin aufs Blech.",
+"Hähnchen salzen, auf das Gemüse legen.",
+"Bei 200 °C 40 Minuten backen."
+],
+"kids": "Fleisch vom Knochen lösen.",
+"baby": "Fleisch fein zupfen, Gemüse weich zerdrücken.",
+"tags": [
+"Fleisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Nudeln mit Tomaten-Thunfisch-Soße (glutenfrei)",
+"time": 25,
+"note": "Fisch",
+"ingredients": [
+{
+"n": "Penne glutenfrei",
+"q": 400,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Thunfisch im eigenen Saft",
+"q": 2,
+"u": "Dose",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Stückige Tomaten",
+"q": 1,
+"u": "Dose",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Oregano",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Nudeln kochen.",
+"Zwiebel andünsten, Tomaten zugeben und 10 Minuten köcheln.",
+"Thunfisch unterheben, würzen."
+],
+"kids": "Mit etwas laktosefreiem Käse bestreuen.",
+"baby": "Für das Baby Thunfisch weglassen, Soße ungesalzen pürieren.",
+"tags": [
+"Fisch",
+"Nudeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Pfannkuchen (glutenfrei) mit Obst",
+"time": 30,
+"note": "süß",
+"ingredients": [
+{
+"n": "Mehl glutenfrei",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Milch laktosefrei",
+"q": 450,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Eier",
+"q": 3,
+"u": "Stück",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Bananen",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Beeren tiefgekühlt",
+"q": 200,
+"u": "g",
+"c": "Tiefkühl",
+"basic": false
+},
+{
+"n": "Rapsöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Mehl, Milch und Eier verrühren, 10 Minuten quellen lassen.",
+"Dünne Pfannkuchen ausbacken.",
+"Mit Bananen und aufgetauten Beeren servieren."
+],
+"kids": "Selbst belegen und rollen.",
+"baby": "Pfannkuchen in Streifen, Banane zerdrückt.",
+"tags": [
+"Vegetarisch",
+"Süß"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Kürbissuppe mit Kokos",
+"time": 35,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Kürbis Hokkaido",
+"q": 1000,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Kartoffeln mehligkochend",
+"q": 300,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 900,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Kokosmilch",
+"q": 200,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kürbis entkernen und würfeln (Schale kann dran bleiben).",
+"Mit Kartoffeln und Zwiebel andünsten, Brühe zugeben.",
+"20 Minuten köcheln, Kokosmilch zugeben und pürieren."
+],
+"kids": "Kürbiskerne zum Drüberstreuen.",
+"baby": "Ungesalzen pürieren.",
+"tags": [
+"Vegetarisch",
+"Suppe"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Frikadellen mit Kartoffelsalat",
+"time": 45,
+"note": "",
+"ingredients": [
+{
+"n": "Gemischtes Hackfleisch",
+"q": 500,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Eier",
+"q": 1,
+"u": "Stück",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Haferflocken glutenfrei",
+"q": 40,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Kartoffeln festkochend",
+"q": 1000,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Salatgurke",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 200,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Senf",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln kochen, pellen, in Scheiben schneiden und mit warmer Brühe, Öl und Senf marinieren.",
+"Gurke hobeln und unterheben.",
+"Hack mit Ei und Haferflocken verkneten, Frikadellen formen und braten."
+],
+"kids": "Mini-Frikadellen formen.",
+"baby": "Frikadelle ungesalzen fein zerdrücken, Kartoffel ohne Dressing.",
+"tags": [
+"Fleisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Risotto mit Erbsen und Möhren",
+"time": 35,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Risottoreis",
+"q": 300,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Erbsen tiefgekühlt",
+"q": 200,
+"u": "g",
+"c": "Tiefkühl",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 1000,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Hartkäse gerieben (z. B. Parmesan, natürlich laktosefrei)",
+"q": 50,
+"u": "g",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Zwiebel und Möhren andünsten, Reis glasig werden lassen.",
+"Nach und nach Brühe zugeben, 20 Minuten rühren.",
+"Erbsen zugeben, zum Schluss Käse unterrühren."
+],
+"kids": "Cremig und mild, mögen fast alle Kinder.",
+"baby": "Ohne Käse und ohne Salz, weich zerdrücken.",
+"tags": [
+"Vegetarisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Rinderhack-Kartoffel-Pfanne",
+"time": 30,
+"note": "",
+"ingredients": [
+{
+"n": "Rinderhackfleisch",
+"q": 400,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Kartoffeln festkochend",
+"q": 800,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Paprika",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zucchini",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Paprikapulver edelsüß",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln würfeln und in Öl 15 Minuten braten.",
+"Hack in einer zweiten Pfanne braten.",
+"Gemüse zugeben, alles mischen und würzen."
+],
+"kids": "Ketchup dazu, wenn gewünscht.",
+"baby": "Ungesalzen weich zerdrücken.",
+"tags": [
+"Fleisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Ofen-Fisch mit Tomaten und Reis",
+"time": 35,
+"note": "Fisch",
+"ingredients": [
+{
+"n": "Kabeljaufilet",
+"q": 500,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Cherrytomaten",
+"q": 250,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Zucchini",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Reis",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Zitrone",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Reis kochen.",
+"Fisch in eine Form legen, Tomaten und Zucchini drumherum.",
+"Mit Öl und Zitrone beträufeln, 20 Minuten bei 190 °C backen."
+],
+"kids": "Fisch zerteilen und auf Gräten prüfen.",
+"baby": "Fisch ungesalzen zerdrücken, mit Reis mischen.",
+"tags": [
+"Fisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Gemüse-Lasagne (gluten- und laktosefrei)",
+"time": 60,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Lasagneplatten glutenfrei",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Passierte Tomaten",
+"q": 700,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Zucchini",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Kochsahne laktosefrei",
+"q": 200,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Mozzarella laktosefrei",
+"q": 125,
+"u": "g",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Gemüse raspeln und in Öl andünsten, Tomaten zugeben.",
+"Abwechselnd Soße und Platten in eine Form schichten.",
+"Mit Sahne und Mozzarella abschließen.",
+"Bei 180 °C 40 Minuten backen."
+],
+"kids": "Große Portion mit extra Käse.",
+"baby": "Ohne Salz, weich zerdrücken.",
+"tags": [
+"Vegetarisch",
+"Nudeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Hähnchen-Wraps (glutenfrei)",
+"time": 25,
+"note": "",
+"ingredients": [
+{
+"n": "Wraps glutenfrei",
+"q": 8,
+"u": "Stück",
+"c": "Brot & Backwaren",
+"basic": false
+},
+{
+"n": "Hähnchenbrustfilet",
+"q": 400,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Salatgurke",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Paprika",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Eisbergsalat",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Joghurt laktosefrei",
+"q": 200,
+"u": "g",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Hähnchen in Streifen braten und salzen.",
+"Gemüse in Streifen schneiden.",
+"Joghurt als Soße, alles in Wraps rollen."
+],
+"kids": "Jeder rollt selbst.",
+"baby": "Hähnchen fein zupfen, Gurke geschält als Fingerfood.",
+"tags": [
+"Fleisch"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Kartoffel-Gemüse-Gratin",
+"time": 55,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Kartoffeln festkochend",
+"q": 1000,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Brokkoli",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Kochsahne laktosefrei",
+"q": 250,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Milch laktosefrei",
+"q": 200,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Käse gerieben laktosefrei",
+"q": 100,
+"u": "g",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Muskat",
+"q": 1,
+"u": "Prise",
+"c": "Gewürze",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln in dünne Scheiben schneiden, Brokkoli in Röschen.",
+"In eine Form schichten.",
+"Sahne und Milch würzen, darübergießen, Käse drauf.",
+"Bei 190 °C 45 Minuten backen."
+],
+"kids": "Knusprige Ecken sind die besten.",
+"baby": "Vor dem Würzen weich gegarte Kartoffeln und Brokkoli abnehmen.",
+"tags": [
+"Vegetarisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Hirse-Gemüse-Pfanne mit Feta (laktosefrei)",
+"time": 30,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Hirse",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Zucchini",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Paprika",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Cherrytomaten",
+"q": 200,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Feta laktosefrei",
+"q": 150,
+"u": "g",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 600,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Hirse in Brühe 15 Minuten garen.",
+"Gemüse anbraten.",
+"Hirse untermischen, Feta darüberbröseln."
+],
+"kids": "Feta separat, falls zu salzig.",
+"baby": "Hirse und Gemüse ohne Feta und ohne Salz.",
+"tags": [
+"Vegetarisch"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Rinderbrühe mit Reisnudeln und Gemüse",
+"time": 40,
+"note": "",
+"ingredients": [
+{
+"n": "Rindfleisch zum Kochen",
+"q": 400,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Reisnudeln",
+"q": 200,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 3,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Sellerie",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Lauch",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Lorbeerblatt",
+"q": 1,
+"u": "Stück",
+"c": "Gewürze",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Fleisch mit Lorbeer in 2 Liter Wasser 60 Minuten köcheln (am Vortag möglich).",
+"Gemüse klein schneiden und 15 Minuten mitkochen.",
+"Fleisch würfeln, Reisnudeln in der Brühe ziehen lassen."
+],
+"kids": "Nudeln kurz schneiden.",
+"baby": "Brühe ohne Salz, Fleisch und Gemüse fein zerkleinern.",
+"tags": [
+"Fleisch",
+"Suppe"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Tomatensuppe mit Reis",
+"time": 30,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Passierte Tomaten",
+"q": 1000,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Zwiebel",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 2,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Reis",
+"q": 100,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 500,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Kokosmilch",
+"q": 100,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Zwiebel und Möhren andünsten.",
+"Tomaten und Brühe zugeben, 15 Minuten köcheln und pürieren.",
+"Gekochten Reis und Kokosmilch einrühren."
+],
+"kids": "Mit Buchstaben-Reisnudeln, falls vorhanden.",
+"baby": "Ungesalzen, Reis weich.",
+"tags": [
+"Vegetarisch",
+"Suppe"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Lachs-Spinat-Nudeln (glutenfrei)",
+"time": 25,
+"note": "Fisch",
+"ingredients": [
+{
+"n": "Bandnudeln glutenfrei",
+"q": 400,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Lachsfilet",
+"q": 300,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Blattspinat tiefgekühlt",
+"q": 300,
+"u": "g",
+"c": "Tiefkühl",
+"basic": false
+},
+{
+"n": "Kochsahne laktosefrei",
+"q": 200,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Zitrone",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Nudeln kochen.",
+"Lachs würfeln und kurz braten.",
+"Spinat und Sahne zugeben, 5 Minuten köcheln, mit Zitrone abschmecken.",
+"Mit Nudeln mischen."
+],
+"kids": "Grüne Soße als Monster-Nudeln verkaufen.",
+"baby": "Lachs und Spinat ungesalzen pürieren, mit Nudelstückchen.",
+"tags": [
+"Fisch",
+"Nudeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Hähnchen-Nuggets mit Süßkartoffel-Pommes",
+"time": 40,
+"note": "",
+"ingredients": [
+{
+"n": "Hähnchenbrustfilet",
+"q": 500,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Cornflakes glutenfrei",
+"q": 100,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Eier",
+"q": 2,
+"u": "Stück",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Süßkartoffeln",
+"q": 800,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Paprikapulver edelsüß",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Süßkartoffeln in Spalten schneiden, mit Öl 30 Minuten bei 200 °C backen.",
+"Hähnchen würfeln, durch Ei und zerbröselte Cornflakes ziehen.",
+"Die letzten 15 Minuten mitbacken."
+],
+"kids": "Dip aus laktosefreiem Joghurt.",
+"baby": "Hähnchen ohne Panade garen, Süßkartoffel zerdrücken.",
+"tags": [
+"Fleisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Kichererbsen-Gemüse-Curry",
+"time": 35,
+"note": "vegetarisch",
+"ingredients": [
+{
+"n": "Kichererbsen",
+"q": 2,
+"u": "Dose",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Kokosmilch",
+"q": 400,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Süßkartoffeln",
+"q": 400,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Blattspinat tiefgekühlt",
+"q": 200,
+"u": "g",
+"c": "Tiefkühl",
+"basic": false
+},
+{
+"n": "Currypulver mild",
+"q": 2,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Reis",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Reis kochen.",
+"Süßkartoffel würfeln und anbraten, mit Curry bestäuben.",
+"Kokosmilch und Kichererbsen zugeben, 15 Minuten köcheln.",
+"Spinat unterrühren."
+],
+"kids": "Mild lassen, Kinder lieben die süßen Würfel.",
+"baby": "Süßkartoffel und Kichererbsen ungesalzen zerdrücken.",
+"tags": [
+"Vegetarisch",
+"Reis"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Schweinefilet mit Kartoffelpüree und Möhren",
+"time": 40,
+"note": "",
+"ingredients": [
+{
+"n": "Schweinefilet",
+"q": 500,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Kartoffeln mehligkochend",
+"q": 1000,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 600,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Milch laktosefrei",
+"q": 150,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Margarine (laktosefrei)",
+"q": 30,
+"u": "g",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Olivenöl",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Kartoffeln kochen, mit Milch und Margarine stampfen.",
+"Möhren in Scheiben dünsten.",
+"Filet in Medaillons schneiden und je Seite 3 Minuten braten."
+],
+"kids": "Fleisch in Streifen schneiden.",
+"baby": "Püree und Möhren ohne Salz, Fleisch fein zerkleinern.",
+"tags": [
+"Fleisch",
+"Kartoffeln"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Ofen-Pizza mit glutenfreiem Boden",
+"time": 40,
+"note": "vegetarisch, Freitagsessen",
+"ingredients": [
+{
+"n": "Pizzateig glutenfrei",
+"q": 2,
+"u": "Packung",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Passierte Tomaten",
+"q": 300,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Mozzarella laktosefrei",
+"q": 250,
+"u": "g",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Paprika",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Mais",
+"q": 1,
+"u": "Dose",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Champignons",
+"q": 200,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Oregano",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Ofen auf 220 °C vorheizen.",
+"Teig ausrollen, mit Tomaten bestreichen.",
+"Belegen und mit Mozzarella bestreuen.",
+"12 bis 15 Minuten backen."
+],
+"kids": "Jedes Kind belegt ein Stück selbst.",
+"baby": "Weichen Rand mit Tomatensoße ohne Salz anbieten.",
+"tags": [
+"Vegetarisch"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Milchreis (laktosefrei) mit Kirschen",
+"time": 35,
+"note": "süß",
+"ingredients": [
+{
+"n": "Milchreis",
+"q": 250,
+"u": "g",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Milch laktosefrei",
+"q": 1000,
+"u": "ml",
+"c": "Kühlregal",
+"basic": false
+},
+{
+"n": "Sauerkirschen",
+"q": 1,
+"u": "Glas",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Zucker",
+"q": 2,
+"u": "EL",
+"c": "Vorrat",
+"basic": true
+},
+{
+"n": "Zimt",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": false
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Milch aufkochen, Reis einrühren.",
+"Bei kleiner Hitze 30 Minuten quellen lassen, oft umrühren.",
+"Mit Zucker abschmecken, Kirschen und Zimt dazu."
+],
+"kids": "Zimt-Zucker selbst streuen.",
+"baby": "Babyportion ohne Zucker abnehmen.",
+"tags": [
+"Vegetarisch",
+"Süß"
+],
+"gf": true,
+"lf": true
+},
+{
+"title": "Gemüsesuppe mit Hähnchen",
+"time": 40,
+"note": "",
+"ingredients": [
+{
+"n": "Hähnchenbrustfilet",
+"q": 300,
+"u": "g",
+"c": "Fleisch & Fisch",
+"basic": false
+},
+{
+"n": "Möhren",
+"q": 3,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Kartoffeln festkochend",
+"q": 400,
+"u": "g",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Lauch",
+"q": 1,
+"u": "Stück",
+"c": "Obst & Gemüse",
+"basic": false
+},
+{
+"n": "Erbsen tiefgekühlt",
+"q": 150,
+"u": "g",
+"c": "Tiefkühl",
+"basic": false
+},
+{
+"n": "Gemüsebrühe",
+"q": 1500,
+"u": "ml",
+"c": "Vorrat",
+"basic": false
+},
+{
+"n": "Salz",
+"q": 1,
+"u": "TL",
+"c": "Gewürze",
+"basic": true
+}
+],
+"steps": [
+"Gemüse würfeln, mit Brühe aufkochen.",
+"Hähnchen im Ganzen 15 Minuten darin garen, herausnehmen und zupfen.",
+"Erbsen zugeben, Fleisch zurück in die Suppe."
+],
+"kids": "Kleine Stücke, gut lauwarm.",
+"baby": "Ungesalzen, alles weich zerdrücken.",
+"tags": [
+"Fleisch",
+"Suppe"
+],
+"gf": true,
+"lf": true
+}
+]
+}
