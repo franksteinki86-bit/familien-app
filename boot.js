@@ -67,20 +67,27 @@ function showAuth(state,info){
   if(!document.getElementById('auth-css')){const s=document.createElement('style');s.id='auth-css';s.textContent=css;document.head.appendChild(s)}
   authEl?.remove();
   const mail=localStorage.getItem('famMail')||'';
-  if(state==='mail')authEl=el(`<div id="auth"><form class="box"><div class="logo">🏡</div><h1>Familien-App</h1><p>Melde dich mit deiner E-Mail-Adresse an. Du bekommst eine Mail mit einem Code. Das ist nur einmal pro Gerät nötig.</p><input type="email" id="au-m" autocomplete="email" placeholder="E-Mail-Adresse" required value="${mail.replace(/"/g,'')}"><button>Code per Mail schicken</button><div class="msg ${info?.err?'err':''}">${info?.text||''}</div></form></div>`);
-  else if(state==='sent')authEl=el(`<div id="auth"><form class="box"><div class="logo">✉️</div><h1>Schau in dein Postfach</h1><p>Wir haben eine Mail an <b>${mail.replace(/</g,'&lt;')}</b> geschickt. ${STANDALONE?'<b>Bitte nicht auf den Link tippen</b>, sondern den Code aus der Mail hier eingeben. So bleibst du in dieser App angemeldet.':'Gib den Code aus der Mail hier ein oder tippe auf den Link darin.'}</p><input inputmode="numeric" autocomplete="one-time-code" id="au-c" placeholder="Code aus der Mail" maxlength="10"><button>Mit Code anmelden</button><button type="button" class="l" id="au-b">Andere E-Mail-Adresse</button><div class="msg ${info?.err?'err':''}">${info?.text||''}</div></form></div>`);
+  if(state==='mail')authEl=el(`<div id="auth"><form class="box"><div class="logo">🏡</div><h1>Familien-App</h1><p>${STANDALONE?'Melde dich mit E-Mail und Passwort an. Danach bleibst du angemeldet.':'Melde dich mit E-Mail und Passwort an. Noch kein Passwort? Dann lass das Feld leer und hol dir einen Anmelde-Link per Mail.'}</p><input type="email" id="au-m" autocomplete="email" placeholder="E-Mail-Adresse" required value="${mail.replace(/"/g,'')}"><input type="password" id="au-p" autocomplete="current-password" placeholder="Passwort"><button>Anmelden</button><button type="button" class="l" id="au-l">Noch kein Passwort: Link per Mail schicken</button><div class="msg ${info?.err?'err':''}">${info?.text||''}</div></form></div>`);
+  else if(state==='sent')authEl=el(`<div id="auth"><form class="box"><div class="logo">✉️</div><h1>Schau in dein Postfach</h1><p>Wir haben eine Mail an <b>${mail.replace(/</g,'&lt;')}</b> geschickt. Tippe auf den Link darin. Danach kannst du in der App unter ⚙ ein Passwort festlegen, dann geht die Anmeldung künftig ohne Mail, auch in der App auf dem Home-Bildschirm.</p><input inputmode="numeric" autocomplete="one-time-code" id="au-c" placeholder="Code (falls in der Mail)" maxlength="10"><button>Mit Code anmelden</button><button type="button" class="l" id="au-b">Andere E-Mail-Adresse</button><div class="msg ${info?.err?'err':''}">${info?.text||''}</div></form></div>`);
   else if(state==='deny')authEl=el(`<div id="auth"><div class="box"><div class="logo">🔒</div><h1>Nicht freigeschaltet</h1><p>Die Adresse <b>${(info||'').replace(/</g,'&lt;')}</b> gehört noch nicht zur Familie. Bitte Frank, sie freischalten zu lassen.</p><button id="au-o">Abmelden</button></div></div>`);
   else authEl=el(`<div id="auth"><div class="box"><div class="logo">🏡</div><h1>Familien-App</h1><p>${info||'Wird geladen …'}</p></div></div>`);
   document.body.appendChild(authEl);
   const f=authEl.querySelector('form');
-  if(state==='mail')f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector('#au-m').value.trim().toLowerCase();if(!m)return;localStorage.setItem('famMail',m);f.querySelector('button').disabled=true;
-    const{error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
-    if(error)showAuth('mail',{err:1,text:/rate|security/i.test(error.message)?'Bitte eine Minute warten und dann nochmal versuchen.':'Das hat nicht geklappt: '+error.message});else showAuth('sent')};
+  if(state==='mail'){
+    const sendLink=async()=>{const m=f.querySelector('#au-m').value.trim().toLowerCase();if(!m)return showAuth('mail',{err:1,text:'Bitte E-Mail-Adresse eingeben.'});localStorage.setItem('famMail',m);
+      const{error}=await sb.auth.signInWithOtp({email:m,options:{emailRedirectTo:location.origin+location.pathname}});
+      if(error)showAuth('mail',{err:1,text:/rate|security/i.test(error.message)?'Bitte eine Minute warten und dann nochmal versuchen.':'Das hat nicht geklappt: '+error.message});else showAuth('sent')};
+    f.querySelector('#au-l').onclick=sendLink;
+    f.onsubmit=async e=>{e.preventDefault();const m=f.querySelector('#au-m').value.trim().toLowerCase(),pw=f.querySelector('#au-p').value;if(!m)return;localStorage.setItem('famMail',m);
+      if(!pw)return sendLink();f.querySelector('button').disabled=true;
+      const{error}=await sb.auth.signInWithPassword({email:m,password:pw});
+      if(error)showAuth('mail',{err:1,text:/invalid/i.test(error.message)?'E-Mail oder Passwort stimmt nicht. Noch kein Passwort? Dann den Link per Mail anfordern und in der App unter ⚙ ein Passwort festlegen.':'Das hat nicht geklappt: '+error.message})}}
   if(state==='sent'){authEl.querySelector('#au-b').onclick=()=>showAuth('mail');
     f.onsubmit=async e=>{e.preventDefault();const t=f.querySelector('#au-c').value.replace(/\D/g,'');if(t.length<6)return showAuth('sent',{err:1,text:'Bitte den Code aus der Mail eingeben oder auf den Link tippen.'});
       const{error}=await sb.auth.verifyOtp({email:mail,token:t,type:'email'});if(error)showAuth('sent',{err:1,text:'Der Code stimmt nicht oder ist abgelaufen.'})}}
   if(state==='deny')authEl.querySelector('#au-o').onclick=()=>window.famLogout();
 }
+window.famSetPw=async pw=>{const{error}=await sb.auth.updateUser({password:pw});if(error)throw error};
 window.famLogout=async()=>{try{await sb.auth.signOut()}catch(e){}localStorage.removeItem('lockOn');location.replace(location.pathname)};
 
 let started=false;
