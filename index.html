@@ -203,6 +203,7 @@ textarea{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radiu
 .bd{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .bd:first-of-type{border-top:0}
 .bd .tx{flex:1;font-size:15px}
+.bd .gtx{color:#1f8a5f!important;font-weight:600}.gedit{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 10px}.gedit input{flex:1;min-width:160px}
 .bd .gift{min-height:38px;min-width:46px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:17px;cursor:pointer;opacity:.55}.bd .gift[aria-pressed=true]{opacity:1;background:#1f8a5f22;border-color:#1f8a5f}.bd .gift span{font-size:13px;color:#1f8a5f;font-weight:800;margin-left:2px}
 .bd b.n{font-size:20px;line-height:1}
 .bd small{color:var(--mut);font-size:12px;display:block}
@@ -366,9 +367,9 @@ input[type=file]{font-size:15px;padding:10px 0}
   <div class="row"><button class="pri" id="m-ok">Ja</button><button class="ghost" id="m-no">Abbrechen</button></div>
 </div></div>
 
-<script>window.APP_VERSION="1797580314";</script>
+<script>window.APP_VERSION="1797581166";</script>
 <script src="supabase.js"></script>
-<script src="boot.js?v=1797580314"></script>
+<script src="boot.js?v=1797581166"></script>
 <script>
 window.startApp=function(FAM,DB,ME){
 const $=i=>document.getElementById(i);
@@ -517,7 +518,7 @@ function expand(e,from,to){
   else out.push(e);
   return out;
 }
-let bdone={},bgift={};
+let bdone={},bgift={},giftEdit=null;
 const isBday=e=>!!(e.virtual||/FREQ=YEARLY/i.test(e.rrule||''));
 const bkey=e=>(e.virtual?'bd-'+((e.persons||[])[0]||''):(e.series||String(e.id).split('@')[0]))+'_'+String(e.date).slice(0,4);
 function allEv(){const from=ymd(addDays(today,-400)),to=ymd(addDays(today,500));return events.flatMap(e=>e.rrule?expand(e,from,to):[e]).concat(bdayEvents()).filter(e=>!(isBday(e)&&bdone[bkey(e)]))}
@@ -705,12 +706,12 @@ function renderHome(){renderHomeDiet();
   $('h-todo').innerHTML=`<h2>Aufgaben${open.length?' · '+open.length+' offen':''}<a data-go="todo">Alle</a></h2>`+(show.length?`<div style="margin:0 -14px">${show.map(tdRow).join('')}</div>`:'<p class="status">Alles erledigt. Neue Aufgaben über den Plus-Knopf.</p>');
   {const from=ymd(addDays(today,-14)),pend=allEv().filter(e=>isBday(e)&&e.date>=from&&e.date<=t).sort((a,b)=>b.date.localeCompare(a.date));
    $('h-gr').hidden=!pend.length;
-   $('h-gr').innerHTML=`<h2>Gratulieren nicht vergessen 🎂</h2>`+pend.map(e=>`<div class="gr"><span>${esc(e.title)}<small>${e.date===t?'heute':parse(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+' · noch nicht abgehakt'}</small></span><button class="ghost bdok" data-bdok="${esc(bkey(e))}">✓ Gratuliert</button></div>`).join('')}
+   $('h-gr').innerHTML=`<h2>Gratulieren nicht vergessen 🎂</h2>`+pend.map(e=>`<div class="gr"><span>${esc(e.title)}<small>${e.date===t?'heute':parse(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+' · noch nicht abgehakt'}</small></span><button class="ghost bdok" data-bdok="${esc(bkey(e))}">✓ Gratuliert</button>${e.date<t?`<button class="ghost bdok" data-bmiss="${esc(bkey(e))}" data-n="${esc(e.title)}" title="Entfernen">✕</button>`:''}</div>`).join('')}
   const nb=nextBdays().filter(b=>!(b.days===0&&bdone['bd-'+b.n+'_'+b.d.getFullYear()])).slice(0,3);
   {const up=[],seen=new Set(),bl=allEv().filter(e=>isBday(e)&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)||(b.virtual?1:0)-(a.virtual?1:0)),vs=new Set(bl.filter(e=>e.virtual).map(e=>e.date+'|'+(e.persons||[])[0]));for(const e of bl){const k=bkey(e);if(seen.has(k)||(!e.virtual&&(e.persons||[]).some(p=>vs.has(e.date+'|'+p))))continue;seen.add(k);up.push(e);if(up.length>=5)break}
    $('h-bday').hidden=!up.length;
    $('h-bday').innerHTML=`<h2>Nächste Geburtstage<span style="font-weight:500">🎁 Geschenk · 🥳 gratuliert</span></h2>`+up.map(e=>{const k=bkey(e),ps=e.persons||[],p0=ps.find(p=>p!=='Familie')||ps[0]||'Familie',days=Math.round((parse(e.date)-parse(t))/864e5),g=!!bgift[k];
-     return `<div class="bd" style="--pc:${pcol(p0)}"><i class="mav" style="--pc:${pcol(p0)};width:34px;height:34px;font-size:14px;margin:0">${e.virtual?ini(p0):'🎂'}</i><div class="tx"><b>${esc(e.title)}</b><small>${parse(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}</small></div><div style="text-align:right;min-width:44px">${days===0?'<b class="n">🎉</b><small>heute</small>':`<b class="n">${days}</b><small>${days===1?'Tag':'Tage'}</small>`}</div><button class="gift" data-gift="${esc(k)}" aria-pressed="${g}" title="Geschenk besorgt">🎁<span>${g?'✓':''}</span></button><button class="gift grt" data-bdok="${esc(k)}" title="Gratuliert" aria-pressed="false">🥳</button></div>`}).join('')}
+     return `<div class="bd" style="--pc:${pcol(p0)}"><i class="mav" style="--pc:${pcol(p0)};width:34px;height:34px;font-size:14px;margin:0">${e.virtual?ini(p0):'🎂'}</i><div class="tx"><b>${esc(e.title)}</b><small>${parse(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}</small>${g&&bgift[k].text?`<small class="gtx">🎁 ${esc(bgift[k].text)}</small>`:''}</div><div style="text-align:right;min-width:44px">${days===0?'<b class="n">🎉</b><small>heute</small>':`<b class="n">${days}</b><small>${days===1?'Tag':'Tage'}</small>`}</div><button class="gift" data-gift="${esc(k)}" aria-pressed="${g}" title="Geschenk besorgt">🎁<span>${g?'✓':''}</span></button><button class="gift grt" data-bdok="${esc(k)}" title="Gratuliert" aria-pressed="false">🥳</button></div>${giftEdit===k?`<div class="gedit"><input type="text" id="g-in" placeholder="Welches Geschenk? z. B. Buch, Gutschein" value="${esc((bgift[k]||{}).text||'')}" maxlength="120"><button class="pri" data-gsave="${esc(k)}">Speichern</button>${g?`<button class="ghost" data-grem="${esc(k)}">Kein Geschenk</button>`:''}</div>`:''}`}).join('')}
   const pins=notes.filter(n=>n.pinned).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,4);
   $('h-notes').hidden=!pins.length;
   $('h-notes').innerHTML=`<h2>Angeheftet<a data-go="notes">Notizen</a></h2><div class="notes">${pins.map(n=>`<div class="note" style="--pc:${n.color||NCOL[0]}"><p>${esc(n.text)}</p></div>`).join('')}</div>`;
@@ -924,9 +925,13 @@ async function setDone(t,k,v){
   }catch(er){setStatus('Konnte nicht speichern ('+(er&&er.code||'Fehler')+').')}
 }
 document.addEventListener('click',async e=>{
-  const g=e.target.closest('[data-gift]');if(!g||!db)return;e.stopPropagation();e.preventDefault();
-  const k=g.dataset.gift,on=!bgift[k];if(on)bgift[k]=true;else delete bgift[k];renderHome();
-  try{on?await db.collection('bgift').doc(k).set({key:k,by:ME.name,at:Date.now()}):await db.collection('bgift').doc(k).delete()}catch(er){setStatus('Konnte nicht speichern.')}
+  const g=e.target.closest('[data-gift],[data-gsave],[data-grem],[data-bmiss]');if(!g||!db)return;e.stopPropagation();e.preventDefault();
+  if(g.dataset.gift!==undefined){giftEdit=giftEdit===g.dataset.gift?null:g.dataset.gift;renderHome();setTimeout(()=>$('g-in')&&$('g-in').focus(),30);return}
+  if(g.dataset.gsave!==undefined){const k=g.dataset.gsave,text=$('g-in').value.trim().slice(0,120);bgift[k]={key:k,text,by:ME.name,at:Date.now()};giftEdit=null;renderHome();
+    try{await db.collection('bgift').doc(k).set(bgift[k])}catch(er){setStatus('Konnte nicht speichern.')}return}
+  if(g.dataset.grem!==undefined){const k=g.dataset.grem;delete bgift[k];giftEdit=null;renderHome();try{await db.collection('bgift').doc(k).delete()}catch(er){}return}
+  if(g.dataset.bmiss!==undefined){const k=g.dataset.bmiss,n=g.dataset.n||'Geburtstag';if(!(await ask('„'+n+'“ ist vorbei. Aus der Liste entfernen, auch wenn noch nicht gratuliert wurde? Nächstes Jahr erscheint er wieder.')))return;
+    bdone[k]=true;renderCal();renderHome();try{await db.collection('bdone').doc(k).set({key:k,missed:true,by:ME.name,at:Date.now()})}catch(er){setStatus('Konnte nicht speichern.')}return}
 },true);
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-bdok]');if(!b||!db)return;e.stopPropagation();e.preventDefault();
@@ -937,6 +942,7 @@ document.addEventListener('click',async e=>{
   clearTimeout(t._t);t._t=setTimeout(()=>t.hidden=true,5000);
   try{await db.collection('bdone').doc(k).set({key:k,by:ME.name,at:Date.now()})}catch(er){setStatus('Konnte nicht speichern.')}
 },true);
+document.addEventListener('keydown',e=>{if(e.target.id==='g-in'&&e.key==='Enter'){e.preventDefault();document.querySelector('[data-gsave]')?.click()}});
 let undoT=null;
 function showUndo(t,k,name){
   let u=$('undo');if(!u){u=document.createElement('div');u.id='undo';document.body.appendChild(u)}
@@ -1037,7 +1043,7 @@ db=DB;
     if(!lockCfg){if(['unlock'].includes(pinMode)&&!$('lock').hidden&&!s.metadata.fromCache)hideLock()}else if(!unlocked&&!['new1','new2','chg','rem'].includes(pinMode))showLock('unlock')},()=>{});
   db.doc('settings/diet').onSnapshot(s=>{diet=s.exists?s.data():null;renderDiet();renderHome()},()=>{});
   db.collection('dietdays').onSnapshot(s=>{dietDays={};s.docs.forEach(d=>{dietDays[d.id]=d.data()});renderDiet();renderHome()},()=>{});
-  db.collection('bgift').onSnapshot(s=>{bgift={};s.docs.forEach(d=>{bgift[d.id]=true});renderHome()},()=>{});
+  db.collection('bgift').onSnapshot(s=>{bgift={};s.docs.forEach(d=>{bgift[d.id]=d.data()||{}});renderHome()},()=>{});
   db.collection('bdone').onSnapshot(s=>{bdone={};s.docs.forEach(d=>{bdone[d.id]=true});renderCal();renderHome()},()=>{});
   db.collection('todos').onSnapshot(s=>{todos=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.title);renderTodos();renderHome()},()=>{});
   db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.text);renderNotes();renderHome()},()=>{});
