@@ -203,6 +203,7 @@ textarea{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radiu
 .bd{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
 .bd:first-of-type{border-top:0}
 .bd .tx{flex:1;font-size:15px}
+.bd .gift{min-height:38px;min-width:46px;padding:0 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:17px;cursor:pointer;opacity:.55}.bd .gift[aria-pressed=true]{opacity:1;background:#1f8a5f22;border-color:#1f8a5f}.bd .gift span{font-size:13px;color:#1f8a5f;font-weight:800;margin-left:2px}
 .bd b.n{font-size:20px;line-height:1}
 .bd small{color:var(--mut);font-size:12px;display:block}
 .wkh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -515,7 +516,7 @@ function expand(e,from,to){
   else out.push(e);
   return out;
 }
-let bdone={};
+let bdone={},bgift={};
 const isBday=e=>!!(e.virtual||/FREQ=YEARLY/i.test(e.rrule||''));
 const bkey=e=>(e.virtual?'bd-'+((e.persons||[])[0]||''):(e.series||String(e.id).split('@')[0]))+'_'+String(e.date).slice(0,4);
 function allEv(){const from=ymd(addDays(today,-400)),to=ymd(addDays(today,500));return events.flatMap(e=>e.rrule?expand(e,from,to):[e]).concat(bdayEvents()).filter(e=>!(isBday(e)&&bdone[bkey(e)]))}
@@ -705,7 +706,10 @@ function renderHome(){renderHomeDiet();
    $('h-gr').hidden=!pend.length;
    $('h-gr').innerHTML=`<h2>Gratulieren nicht vergessen 🎂</h2>`+pend.map(e=>`<div class="gr"><span>${esc(e.title)}<small>${e.date===t?'heute':parse(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})+' · noch nicht abgehakt'}</small></span><button class="ghost bdok" data-bdok="${esc(bkey(e))}">✓ Gratuliert</button></div>`).join('')}
   const nb=nextBdays().filter(b=>!(b.days===0&&bdone['bd-'+b.n+'_'+b.d.getFullYear()])).slice(0,3);
-  $('h-bday').innerHTML=`<h2>Nächste Geburtstage</h2>`+nb.map(b=>`<div class="bd" style="--pc:${pcol(b.n)}"><i class="mav" style="--pc:${pcol(b.n)};width:34px;height:34px;font-size:14px;margin:0">${ini(b.n)}</i><div class="tx"><b>${b.n}</b> wird ${b.age}<small>${b.d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</small></div><div style="text-align:right"><b class="n">${b.days}</b><small>${b.days===1?'Tag':'Tage'}</small></div></div>`).join('');
+  {const up=[],seen=new Set(),bl=allEv().filter(e=>isBday(e)&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)||(b.virtual?1:0)-(a.virtual?1:0)),vs=new Set(bl.filter(e=>e.virtual).map(e=>e.date+'|'+(e.persons||[])[0]));for(const e of bl){const k=bkey(e);if(seen.has(k)||(!e.virtual&&(e.persons||[]).some(p=>vs.has(e.date+'|'+p))))continue;seen.add(k);up.push(e);if(up.length>=5)break}
+   $('h-bday').hidden=!up.length;
+   $('h-bday').innerHTML=`<h2>Nächste Geburtstage<span style="font-weight:500">🎁 Geschenk · 🥳 gratuliert</span></h2>`+up.map(e=>{const k=bkey(e),ps=e.persons||[],p0=ps.find(p=>p!=='Familie')||ps[0]||'Familie',days=Math.round((parse(e.date)-parse(t))/864e5),g=!!bgift[k];
+     return `<div class="bd" style="--pc:${pcol(p0)}"><i class="mav" style="--pc:${pcol(p0)};width:34px;height:34px;font-size:14px;margin:0">${e.virtual?ini(p0):'🎂'}</i><div class="tx"><b>${esc(e.title)}</b><small>${parse(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}</small></div><div style="text-align:right;min-width:44px">${days===0?'<b class="n">🎉</b><small>heute</small>':`<b class="n">${days}</b><small>${days===1?'Tag':'Tage'}</small>`}</div><button class="gift" data-gift="${esc(k)}" aria-pressed="${g}" title="Geschenk besorgt">🎁<span>${g?'✓':''}</span></button><button class="gift grt" data-bdok="${esc(k)}" title="Gratuliert" aria-pressed="false">🥳</button></div>`}).join('')}
   const pins=notes.filter(n=>n.pinned).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,4);
   $('h-notes').hidden=!pins.length;
   $('h-notes').innerHTML=`<h2>Angeheftet<a data-go="notes">Notizen</a></h2><div class="notes">${pins.map(n=>`<div class="note" style="--pc:${n.color||NCOL[0]}"><p>${esc(n.text)}</p></div>`).join('')}</div>`;
@@ -919,6 +923,11 @@ async function setDone(t,k,v){
   }catch(er){setStatus('Konnte nicht speichern ('+(er&&er.code||'Fehler')+').')}
 }
 document.addEventListener('click',async e=>{
+  const g=e.target.closest('[data-gift]');if(!g||!db)return;e.stopPropagation();e.preventDefault();
+  const k=g.dataset.gift,on=!bgift[k];if(on)bgift[k]=true;else delete bgift[k];renderHome();
+  try{on?await db.collection('bgift').doc(k).set({key:k,by:ME.name,at:Date.now()}):await db.collection('bgift').doc(k).delete()}catch(er){setStatus('Konnte nicht speichern.')}
+},true);
+document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-bdok]');if(!b||!db)return;e.stopPropagation();e.preventDefault();
   const k=b.dataset.bdok;bdone[k]=true;renderCal();renderHome();
   let t=$('btoast');if(!t){t=document.createElement('div');t.id='btoast';document.body.appendChild(t)}
@@ -1027,6 +1036,7 @@ db=DB;
     if(!lockCfg){if(['unlock'].includes(pinMode)&&!$('lock').hidden&&!s.metadata.fromCache)hideLock()}else if(!unlocked&&!['new1','new2','chg','rem'].includes(pinMode))showLock('unlock')},()=>{});
   db.doc('settings/diet').onSnapshot(s=>{diet=s.exists?s.data():null;renderDiet();renderHome()},()=>{});
   db.collection('dietdays').onSnapshot(s=>{dietDays={};s.docs.forEach(d=>{dietDays[d.id]=d.data()});renderDiet();renderHome()},()=>{});
+  db.collection('bgift').onSnapshot(s=>{bgift={};s.docs.forEach(d=>{bgift[d.id]=true});renderHome()},()=>{});
   db.collection('bdone').onSnapshot(s=>{bdone={};s.docs.forEach(d=>{bdone[d.id]=true});renderCal();renderHome()},()=>{});
   db.collection('todos').onSnapshot(s=>{todos=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.title);renderTodos();renderHome()},()=>{});
   db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.text);renderNotes();renderHome()},()=>{});
