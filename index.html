@@ -367,9 +367,9 @@ input[type=file]{font-size:15px;padding:10px 0}
   <div class="row"><button class="pri" id="m-ok">Ja</button><button class="ghost" id="m-no">Abbrechen</button></div>
 </div></div>
 
-<script>window.APP_VERSION="1797581514";</script>
+<script>window.APP_VERSION="1797581843";</script>
 <script src="supabase.js"></script>
-<script src="boot.js?v=1797581514"></script>
+<script src="boot.js?v=1797581843"></script>
 <script>
 window.startApp=function(FAM,DB,ME){
 const $=i=>document.getElementById(i);
@@ -527,7 +527,8 @@ function tRange(e){if(!e.time)return[0,1440];const[h,m]=e.time.split(':').map(Nu
 function carClash(e){if(!e.car)return false;const r=tRange(e);return allEv().some(o=>o!==e&&o.car&&o.id!==e.id&&onDay(o,e.date)&&(()=>{const q=tRange(o);return q[0]<r[1]&&r[0]<q[1]})())}
 function evCard(e,t){
   const ps=e.persons||[];
-  const bok=isBday(e)&&e.date<=ymd(today)?`<div style="margin-top:6px"><button class="ghost bdok" data-bdok="${esc(bkey(e))}">✓ Gratuliert</button></div>`:'';
+  const bk=isBday(e)?bkey(e):'',gf=bk&&bgift[bk];
+  const bok=isBday(e)?`<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${gf&&gf.text?`<span class="chip" style="--pc:#1f8a5f">🎁 ${esc(gf.text)}</span>`:''}<button class="ghost bdok" data-gift="${esc(bk)}">🎁 ${gf?'Geschenk ändern':'Geschenk / Idee'}</button>${e.date<=ymd(today)?`<button class="ghost bdok" data-bdok="${esc(bk)}">✓ Gratuliert</button>`:''}</div>${giftEdit===bk?`<div class="gedit"><input type="text" id="g-in" placeholder="Geschenk oder Idee, z. B. Buch" value="${esc((gf||{}).text||'')}" maxlength="120"><button class="pri" data-gsave="${esc(bk)}">Speichern</button>${gf?`<button class="ghost" data-grem="${esc(bk)}">Entfernen</button>`:''}</div>`:''}`:'';
   if(e.virtual)return `<div class="ev bdev" style="--pc:${pcol(ps[0])}"><div class="tm">ganztägig</div><div class="tx"><h3>${esc(e.title)}</h3><div><span class="chip" style="--pc:${pcol(ps[0])}">${esc(ps[0])}</span></div>${bok}</div></div>`;
   return `<div class="ev${openEv===e.id?' open':''}" data-ev="${esc(e.id)}" style="--pc:${pcol(ps[0])}"><div class="tm">${esc(e.time||(e.end?'bis '+parse(e.end).getDate()+'.'+(parse(e.end).getMonth()+1)+'.':'ganztägig'))}</div><div class="tx"><h3>${esc(e.title)}</h3>
       <div>${ps.map(p=>`<span class="chip" style="--pc:${pcol(p)}">${esc(p)}</span>`).join('')}${e.gcal?'<span class="chip" style="--pc:#4285f4">Google</span>':''}${e.car?`<span class="chip" style="--pc:${carClash(e)?'#d63a24':'#475569'}">${carClash(e)?'Auto doppelt gebraucht!':'Auto'}</span>`:''}${e.rrule?'<span class="rp"> ↻ wiederkehrend</span>':''}</div>${bok}
@@ -588,6 +589,7 @@ $('m-list').onclick=()=>{calMode='list';renderCal()};
 $('m-week').onclick=()=>{calMode='week';renderCal()};
 $('cal').addEventListener('click',async e=>{
   const wk=e.target.closest('[data-wk]');if(wk){selDay=ymd(addDays(parse(selDay),7*Number(wk.dataset.wk)));$('e-date').value=selDay;renderCal();return}
+  if(e.target.closest('.gedit'))return;
   const card=e.target.closest('[data-ev]');if(!card)return;
   const occId=card.dataset.ev,ev=events.find(x=>x.id===occId.split('@')[0]);if(!ev)return;
   const tg=e.target.closest('[data-tog]');
@@ -711,7 +713,7 @@ function renderHome(){renderHomeDiet();
   {const up=[],seen=new Set(),bl=allEv().filter(e=>isBday(e)&&e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)||(b.virtual?1:0)-(a.virtual?1:0)),vs=new Set(bl.filter(e=>e.virtual).map(e=>e.date+'|'+(e.persons||[])[0]));for(const e of bl){const k=bkey(e);if(seen.has(k)||(!e.virtual&&(e.persons||[]).some(p=>vs.has(e.date+'|'+p))))continue;seen.add(k);up.push(e);if(up.length>=5)break}
    $('h-bday').hidden=!up.length;
    $('h-bday').innerHTML=`<h2>Nächste Geburtstage<span style="font-weight:500">🎁 Geschenk · 🥳 ab dem Tag</span></h2>`+up.map(e=>{const k=bkey(e),ps=e.persons||[],p0=ps.find(p=>p!=='Familie')||ps[0]||'Familie',days=Math.round((parse(e.date)-parse(t))/864e5),g=!!bgift[k];
-     return `<div class="bd" style="--pc:${pcol(p0)}"><i class="mav" style="--pc:${pcol(p0)};width:34px;height:34px;font-size:14px;margin:0">${e.virtual?ini(p0):'🎂'}</i><div class="tx"><b>${esc(e.title)}</b><small>${parse(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}</small>${g&&bgift[k].text?`<small class="gtx">🎁 ${esc(bgift[k].text)}</small>`:''}</div><div style="text-align:right;min-width:44px">${days===0?'<b class="n">🎉</b><small>heute</small>':`<b class="n">${days}</b><small>${days===1?'Tag':'Tage'}</small>`}</div><button class="gift" data-gift="${esc(k)}" aria-pressed="${g}" title="Geschenk besorgt">🎁<span>${g?'✓':''}</span></button>${days<=0?`<button class="gift grt" data-bdok="${esc(k)}" title="Gratuliert" aria-pressed="false">🥳</button>`:`<span class="gift grt" style="opacity:.25;display:inline-flex;align-items:center;justify-content:center" title="Gratulieren geht ab dem Geburtstag">🥳</span>`}</div>${giftEdit===k?`<div class="gedit"><input type="text" id="g-in" placeholder="Welches Geschenk? z. B. Buch, Gutschein" value="${esc((bgift[k]||{}).text||'')}" maxlength="120"><button class="pri" data-gsave="${esc(k)}">Speichern</button>${g?`<button class="ghost" data-grem="${esc(k)}">Kein Geschenk</button>`:''}</div>`:''}`}).join('')}
+     return `<div class="bd" style="--pc:${pcol(p0)}"><i class="mav" style="--pc:${pcol(p0)};width:34px;height:34px;font-size:14px;margin:0">${e.virtual?ini(p0):'🎂'}</i><div class="tx"><b>${esc(e.title)}</b><small>${parse(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'})}</small>${g&&bgift[k].text?`<small class="gtx">🎁 ${esc(bgift[k].text)}</small>`:''}</div><div style="text-align:right;min-width:44px">${days===0?'<b class="n">🎉</b><small>heute</small>':`<b class="n">${days}</b><small>${days===1?'Tag':'Tage'}</small>`}</div><button class="gift" data-gift="${esc(k)}" aria-pressed="${g}" title="Geschenk besorgt">🎁<span>${g?'✓':''}</span></button>${days<=0?`<button class="gift grt" data-bdok="${esc(k)}" title="Gratuliert" aria-pressed="false">🥳</button>`:`<span class="gift grt" style="opacity:.25;display:inline-flex;align-items:center;justify-content:center" title="Gratulieren geht ab dem Geburtstag">🥳</span>`}</div>${giftEdit===k?`<div class="gedit"><input type="text" id="g-in" placeholder="Geschenk oder Idee, z. B. Buch" value="${esc((bgift[k]||{}).text||'')}" maxlength="120"><button class="pri" data-gsave="${esc(k)}">Speichern</button>${g?`<button class="ghost" data-grem="${esc(k)}">Kein Geschenk</button>`:''}</div>`:''}`}).join('')}
   const pins=notes.filter(n=>n.pinned).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,4);
   $('h-notes').hidden=!pins.length;
   $('h-notes').innerHTML=`<h2>Angeheftet<a data-go="notes">Notizen</a></h2><div class="notes">${pins.map(n=>`<div class="note" style="--pc:${n.color||NCOL[0]}"><p>${esc(n.text)}</p></div>`).join('')}</div>`;
@@ -926,10 +928,10 @@ async function setDone(t,k,v){
 }
 document.addEventListener('click',async e=>{
   const g=e.target.closest('[data-gift],[data-gsave],[data-grem],[data-bmiss]');if(!g||!db)return;e.stopPropagation();e.preventDefault();
-  if(g.dataset.gift!==undefined){giftEdit=giftEdit===g.dataset.gift?null:g.dataset.gift;renderHome();setTimeout(()=>$('g-in')&&$('g-in').focus(),30);return}
-  if(g.dataset.gsave!==undefined){const k=g.dataset.gsave,text=$('g-in').value.trim().slice(0,120);bgift[k]={key:k,text,by:ME.name,at:Date.now()};giftEdit=null;renderHome();
+  if(g.dataset.gift!==undefined){giftEdit=giftEdit===g.dataset.gift?null:g.dataset.gift;renderHome();renderCal();setTimeout(()=>$('g-in')&&$('g-in').focus(),30);return}
+  if(g.dataset.gsave!==undefined){const k=g.dataset.gsave,text=$('g-in').value.trim().slice(0,120);bgift[k]={key:k,text,by:ME.name,at:Date.now()};giftEdit=null;renderHome();renderCal();
     try{await db.collection('bgift').doc(k).set(bgift[k])}catch(er){setStatus('Konnte nicht speichern.')}return}
-  if(g.dataset.grem!==undefined){const k=g.dataset.grem;delete bgift[k];giftEdit=null;renderHome();try{await db.collection('bgift').doc(k).delete()}catch(er){}return}
+  if(g.dataset.grem!==undefined){const k=g.dataset.grem;delete bgift[k];giftEdit=null;renderHome();renderCal();try{await db.collection('bgift').doc(k).delete()}catch(er){}return}
   if(g.dataset.bmiss!==undefined){const k=g.dataset.bmiss,n=g.dataset.n||'Geburtstag';if(!(await ask('„'+n+'“ ist vorbei. Aus der Liste entfernen, auch wenn noch nicht gratuliert wurde? Nächstes Jahr erscheint er wieder.')))return;
     bdone[k]=true;renderCal();renderHome();try{await db.collection('bdone').doc(k).set({key:k,missed:true,by:ME.name,at:Date.now()})}catch(er){setStatus('Konnte nicht speichern.')}return}
 },true);
@@ -1043,7 +1045,7 @@ db=DB;
     if(!lockCfg){if(['unlock'].includes(pinMode)&&!$('lock').hidden&&!s.metadata.fromCache)hideLock()}else if(!unlocked&&!['new1','new2','chg','rem'].includes(pinMode))showLock('unlock')},()=>{});
   db.doc('settings/diet').onSnapshot(s=>{diet=s.exists?s.data():null;renderDiet();renderHome()},()=>{});
   db.collection('dietdays').onSnapshot(s=>{dietDays={};s.docs.forEach(d=>{dietDays[d.id]=d.data()});renderDiet();renderHome()},()=>{});
-  db.collection('bgift').onSnapshot(s=>{bgift={};s.docs.forEach(d=>{bgift[d.id]=d.data()||{}});renderHome()},()=>{});
+  db.collection('bgift').onSnapshot(s=>{bgift={};s.docs.forEach(d=>{bgift[d.id]=d.data()||{}});renderHome();if(!giftEdit)renderCal()},()=>{});
   db.collection('bdone').onSnapshot(s=>{bdone={};s.docs.forEach(d=>{bdone[d.id]=true});renderCal();renderHome()},()=>{});
   db.collection('todos').onSnapshot(s=>{todos=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.title);renderTodos();renderHome()},()=>{});
   db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.text);renderNotes();renderHome()},()=>{});
