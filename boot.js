@@ -88,6 +88,18 @@ function showAuth(state,info){
   if(state==='deny')authEl.querySelector('#au-o').onclick=()=>window.famLogout();
 }
 window.famSetPw=async pw=>{const{error}=await sb.auth.updateUser({password:pw});if(error)throw error};
+const VAPID_PUBLIC='BAT5KBfHpcY_q2Ge75TjiKqR6rITO-6r3pBTOU2ofdB4xToS7v3Fx035ew-B80IgmBjtbAwo0Rg9cY0ctbKTW1o';
+const swReady=('serviceWorker' in navigator)?navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).catch(()=>null):Promise.resolve(null);
+const b64u=s=>{const p='='.repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+window.famPush={
+  supported:()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window,
+  permission:()=>('Notification' in window)?Notification.permission:'unsupported',
+  async status(){const r=await swReady;const sub=r&&await r.pushManager.getSubscription();if(!sub)return{on:false};const{data}=await sb.from('push_subs').select('persons').eq('endpoint',sub.endpoint).maybeSingle();return{on:!!data,persons:(data&&data.persons)||[]}},
+  async enable(persons){const r=await swReady;if(!r)throw new Error('Mitteilungen werden hier nicht unterstützt.');const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Mitteilungen wurden nicht erlaubt. Du kannst sie in den Einstellungen des Handys/Browsers für diese Seite freigeben.');let sub=await r.pushManager.getSubscription();if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PUBLIC)});const{error}=await sb.from('push_subs').upsert({endpoint:sub.endpoint,sub:sub.toJSON(),persons:persons||[]},{onConflict:'endpoint'});if(error)throw error},
+  async setPersons(persons){const r=await swReady;const sub=r&&await r.pushManager.getSubscription();if(!sub)return;const{error}=await sb.from('push_subs').update({persons}).eq('endpoint',sub.endpoint);if(error)throw error},
+  async disable(){const r=await swReady;const sub=r&&await r.pushManager.getSubscription();if(sub){await sb.from('push_subs').delete().eq('endpoint',sub.endpoint);await sub.unsubscribe().catch(()=>{})}},
+  async test(){const{data,error}=await sb.functions.invoke('morning-briefing',{body:{}});if(error)throw error;return data}
+};
 window.famLogout=async()=>{try{await sb.auth.signOut()}catch(e){}localStorage.removeItem('lockOn');location.replace(location.pathname)};
 
 let started=false;

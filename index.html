@@ -358,7 +358,7 @@ input[type=file]{font-size:15px;padding:10px 0}
   <div class="pad" id="pad"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="del" aria-label="Löschen">⌫</button></div>
   <button class="lk-x" id="lk-x" hidden>Abbrechen</button>
 </div></div>
-<div class="modal sheet" id="setsheet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div><h3>Konto</h3><p class="status" id="acc-st" style="margin:0"></p><div class="row"><input type="password" id="pw-new" autocomplete="new-password" placeholder="Neues Passwort (mind. 8 Zeichen)" style="flex:1;min-width:180px"><button class="pri" id="pw-set">Passwort festlegen</button></div><p class="status" id="pw-st" style="margin:0">Mit Passwort kannst du dich ohne Mail anmelden, auch in der App auf dem Home-Bildschirm.</p><div class="row"><button class="ghost" id="logout">Abmelden</button></div><h3>App-Sperre</h3><p class="status" id="set-st" style="margin:0"></p><div class="row" id="set-btns"></div>
+<div class="modal sheet" id="setsheet" role="dialog" aria-modal="true" aria-label="Einstellungen"><div><h3>Konto</h3><p class="status" id="acc-st" style="margin:0"></p><div class="row"><input type="password" id="pw-new" autocomplete="new-password" placeholder="Neues Passwort (mind. 8 Zeichen)" style="flex:1;min-width:180px"><button class="pri" id="pw-set">Passwort festlegen</button></div><p class="status" id="pw-st" style="margin:0">Mit Passwort kannst du dich ohne Mail anmelden, auch in der App auf dem Home-Bildschirm.</p><div class="row"><button class="ghost" id="logout">Abmelden</button></div><h3>Morgen-Briefing um 7 Uhr</h3><p class="status" id="br-st" style="margin:0">Jeden Morgen eine Mitteilung: Termine, Abendessen, Wetter mit Kleidungstipp und Geburtstage.</p><div class="row" id="br-btns"></div><div id="br-pk" class="pk" hidden style="margin-top:6px"></div><h3>App-Sperre</h3><p class="status" id="set-st" style="margin:0"></p><div class="row" id="set-btns"></div>
 <label class="lb" id="set-tm-l">Erneut sperren, wenn die App nicht benutzt wurde<select id="set-tm"><option value="0">Bei jedem Öffnen</option><option value="5">Nach 5 Minuten</option><option value="30">Nach 30 Minuten</option></select></label>
 <p class="status" style="margin:0">Die PIN gilt für die ganze Familie auf allen Geräten. Sie schützt vor neugierigen Blicken, z. B. von Kindern. Eure Daten sind zusätzlich durch eure Anmeldung geschützt.</p>
 <button class="ghost" id="set-x">Schließen</button></div></div>
@@ -367,9 +367,9 @@ input[type=file]{font-size:15px;padding:10px 0}
   <div class="row"><button class="pri" id="m-ok">Ja</button><button class="ghost" id="m-no">Abbrechen</button></div>
 </div></div>
 
-<script>window.APP_VERSION="1797581843";</script>
+<script>window.APP_VERSION="1797582640";</script>
 <script src="supabase.js"></script>
-<script src="boot.js?v=1797581843"></script>
+<script src="boot.js?v=1797582640"></script>
 <script>
 window.startApp=function(FAM,DB,ME){
 const $=i=>document.getElementById(i);
@@ -882,7 +882,7 @@ function renderSet(){
   $('set-tm').value=String(lockCfg?.mins||0);
   if(isAdmin===false){$('set-btns').innerHTML='';$('set-st').textContent+=' Nur '+(FAM.adminNames||'die Eltern')+' können die PIN ändern.';$('set-tm').disabled=true}
 }
-$('gear').onclick=()=>{renderSet();$('setsheet').classList.add('on')};
+$('gear').onclick=()=>{renderSet();renderBrief();$('setsheet').classList.add('on')};
 $('set-x').onclick=()=>$('setsheet').classList.remove('on');
 $('setsheet').addEventListener('click',e=>{if(e.target.id==='setsheet')$('setsheet').classList.remove('on');const id=e.target.id;if(!db&&/pin-/.test(id)){setStatus('Gemeinsame Daten nicht verfügbar.');return}
   if(id==='pin-new'){$('setsheet').classList.remove('on');showLock('new1')}else if(id==='pin-chg'){$('setsheet').classList.remove('on');showLock('chg')}else if(id==='pin-rem'){$('setsheet').classList.remove('on');showLock('rem')}});
@@ -1054,6 +1054,25 @@ db=DB;
 })();
 let mcp=null;
 $('acc-st').textContent='Angemeldet als '+ME.name+(ME.admin?' (Admin)':'')+'.';
+
+async function renderBrief(){
+  const st=$('br-st'),bt=$('br-btns'),pk=$('br-pk');if(!st||!window.famPush)return;
+  if(!famPush.supported()){st.textContent=/iPhone|iPad/.test(navigator.userAgent)?'Auf dem iPhone geht das nur in der App auf dem Home-Bildschirm (iOS 16.4 oder neuer). Öffne die App von dort.':'Dieser Browser unterstützt keine Mitteilungen.';bt.innerHTML='';pk.hidden=true;return}
+  let s={on:false};try{s=await famPush.status()}catch(e){}
+  if(s.on&&famPush.permission()==='granted'){
+    st.textContent='An auf diesem Gerät. Termine von (keine Auswahl = alle):';
+    bt.innerHTML='<button class="ghost" id="br-test">Test-Nachricht senden</button><button class="ghost" id="br-off">Ausschalten</button>';
+    const sel=new Set(s.persons||[]);pk.hidden=false;
+    pk.innerHTML=FP.map(p=>`<button type="button" data-brp="${esc(p.name)}" aria-pressed="${sel.has(p.name)}">${esc(p.name)}</button>`).join('');
+    pk.onclick=async e=>{const b=e.target.closest('[data-brp]');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');const ps=[...pk.querySelectorAll('[aria-pressed=true]')].map(x=>x.dataset.brp);try{await famPush.setPersons(ps)}catch(err){st.textContent='Fehler: '+err.message}};
+    $('br-test').onclick=async()=>{$('br-test').disabled=true;st.textContent='Wird gesendet …';try{const r=await famPush.test();st.textContent=r&&r.sent?'Gesendet, die Mitteilung kommt gleich.':'Nicht gesendet ('+(r&&(r.note||r.error)||'unbekannt')+').'}catch(err){st.textContent='Fehler: '+err.message}$('br-test').disabled=false};
+    $('br-off').onclick=async()=>{await famPush.disable();renderBrief()};
+  }else{
+    pk.hidden=true;st.textContent=famPush.permission()==='denied'?'Mitteilungen sind für diese Seite blockiert. Gib sie in den Einstellungen des Handys/Browsers frei und tippe dann auf Einschalten.':'Jeden Morgen um 7 Uhr eine Mitteilung: Termine, Abendessen, Wetter mit Kleidungstipp und Geburtstage.';
+    bt.innerHTML='<button class="pri" id="br-on">Einschalten</button>';
+    $('br-on').onclick=async()=>{$('br-on').disabled=true;try{await famPush.enable([]);renderBrief()}catch(err){st.textContent=err.message;$('br-on').disabled=false}};
+  }
+}
 $('pw-set').onclick=async()=>{const p=$('pw-new').value;if(p.length<8){$('pw-st').textContent='Bitte mindestens 8 Zeichen.';return}$('pw-set').disabled=true;try{await window.famSetPw(p);$('pw-new').value='';$('pw-st').textContent='Passwort gespeichert. Ab jetzt kannst du dich mit E-Mail und Passwort anmelden.'}catch(e){$('pw-st').textContent=/weak|short|pwned/i.test(e.message||'')?'Das Passwort ist zu einfach, bitte ein anderes wählen.':/reauth|recent/i.test(e.message||'')?'Bitte einmal ab- und per Link neu anmelden, dann nochmal.':'Konnte nicht speichern: '+(e.message||'Fehler')}$('pw-set').disabled=false};
 $('logout').onclick=async()=>{if(await ask('Auf diesem Gerät abmelden?'))window.famLogout()};
 };
