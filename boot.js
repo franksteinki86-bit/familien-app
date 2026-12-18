@@ -108,6 +108,9 @@ async function start(session){
     startRealtime();
   }catch(e){started=false;console.error(e);showAuth('load','Die Daten konnten nicht geladen werden. Bitte Internetverbindung prüfen und die Seite neu laden.')}
 }
+// Automatisch auf neue Version aktualisieren
+async function checkVersion(){try{const v=(await (await fetch('version.txt?t='+Date.now(),{cache:'no-store'})).text()).trim();if(v&&window.APP_VERSION&&v!==window.APP_VERSION&&sessionStorage.getItem('reloadFor')!==v){sessionStorage.setItem('reloadFor',v);location.reload()}}catch(e){}}
+checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});setInterval(checkVersion,10*60*1000);
 sb.auth.onAuthStateChange((ev,session)=>{if(session&&!started)setTimeout(()=>start(session),0)});
 (async()=>{
   const{data:{session}}=await sb.auth.getSession();await domReady;
