@@ -367,9 +367,9 @@ input[type=file]{font-size:15px;padding:10px 0}
   <div class="row"><button class="pri" id="m-ok">Ja</button><button class="ghost" id="m-no">Abbrechen</button></div>
 </div></div>
 
-<script>window.APP_VERSION="1797581306";</script>
+<script>window.APP_VERSION="1797581514";</script>
 <script src="supabase.js"></script>
-<script src="boot.js?v=1797581306"></script>
+<script src="boot.js?v=1797581514"></script>
 <script>
 window.startApp=function(FAM,DB,ME){
 const $=i=>document.getElementById(i);
@@ -730,7 +730,7 @@ $('v-home').addEventListener('click',async e=>{
   const g=e.target.closest('[data-go]');
   if(g){const k=g.dataset.go;if(k==='cal')setTab('cal');else{setList(k);setTab('shop')}return}
   if(e.target.closest('[data-td],[data-tdx]'))return;
-  if(e.target.closest('#h-shop')){setList('shop');setTab('shop')}else if(e.target.closest('#h-meal'))setTab('plan');else if(e.target.closest('#h-bday'))setTab('cal');
+  if(e.target.closest('#h-shop')){setList('shop');setTab('shop')}else if(e.target.closest('#h-meal'))setTab('plan');else if(e.target.closest('#h-bday')&&!e.target.closest('.gedit,button,input'))setTab('cal');
 });
 // Aufgaben
 function renderTdWho(){$('td-who').innerHTML=PEOPLE.map(p=>`<button aria-pressed="${tdWho.has(p[0])}" data-tw="${p[0]}" style="--pc:${p[1]}" aria-label="${p[0]}">${ini(p[0])}</button>`).join('')}
