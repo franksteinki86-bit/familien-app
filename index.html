@@ -271,6 +271,7 @@ input[type=file]{font-size:15px;padding:10px 0}
     <div class="card hero" id="h-meal"></div>
     <div class="card" id="h-diet" hidden style="cursor:pointer"></div>
     <div class="card" id="h-gr" hidden></div>
+    <div class="card" id="h-star" hidden></div>
     <div class="card" id="h-ev"></div>
     <div class="card" id="h-todo"></div>
     <div class="card" id="h-bday"></div>
@@ -372,9 +373,9 @@ input[type=file]{font-size:15px;padding:10px 0}
   <div class="row"><button class="pri" id="m-ok">Ja</button><button class="ghost" id="m-no">Abbrechen</button></div>
 </div></div>
 
-<script>window.APP_VERSION="1797885073";</script>
+<script>window.APP_VERSION="1797888668";</script>
 <script src="supabase.js"></script>
-<script src="boot.js?v=1797885073"></script>
+<script src="boot.js?v=1797888668"></script>
 <script>
 window.startApp=function(FAM,DB,ME){
 const $=i=>document.getElementById(i);
@@ -1080,6 +1081,7 @@ $('days').addEventListener('click',async e=>{
 });
 
 render();
+const starOpen=location.hash==='#sterne';
 {const h=location.hash.slice(1);const k=Object.keys(HASH).find(k=>HASH[k]===h)||({heute:'home',termine:'cal',einkauf:'shop',plan:'plan'})[h]||'home';setTab(k)}
 db=DB;
 (()=>{
@@ -1099,6 +1101,8 @@ db=DB;
   db.collection('contacts').onSnapshot(s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.name);renderContacts()},()=>{});
   db.collection('events').onSnapshot(s=>{events=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>e&&typeof e.date==='string'&&e.title);renderCal();renderHome()},e=>setStatus('Termine konnten nicht geladen werden.'));
 })();
+// Sternchen für die Kinder (eigene Datei)
+{const s=document.createElement('script');s.src='sterne.js?v='+window.APP_VERSION;s.onload=()=>window.initSterne({FAM,db,esc,ymd,addDays,pcol,card:$('h-star'),open:starOpen});document.body.appendChild(s)}
 let mcp=null;
 $('acc-st').textContent='Angemeldet als '+ME.name+(ME.admin?' (Admin)':'')+'.';
 
