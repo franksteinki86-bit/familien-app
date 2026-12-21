@@ -193,6 +193,11 @@ textarea{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radiu
 .td.done .tx{color:var(--mut);text-decoration:line-through}
 .td small{display:block;font-size:12px;color:var(--mut)}
 .td small.late{color:var(--acc);font-weight:700}
+.cl{cursor:default}.cl .tx{cursor:pointer}.cl .hp{font-style:normal;flex:none;display:inline-grid;place-content:center;width:22px;height:22px;border-radius:50%;background:var(--card2);font-size:12px}
+.cl .reo{min-height:34px;padding:0 10px;font-size:13px;white-space:nowrap}
+.hv{padding:14px 16px;margin-bottom:12px}.hv .dg button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:transparent}.hv .dg button:disabled{opacity:.5}
+.hrow{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:15px}.hrow span{flex:1}.hrow small{display:block;color:var(--mut);font-size:12px}
+.seg.five button{font-size:13px;padding:0 2px;flex:1 1 auto}
 .td .x{background:transparent;min-height:36px;padding:0 8px;color:var(--mut)}
 .mav{font-style:normal;display:inline-grid;place-content:center;width:22px;height:22px;border-radius:50%;background:var(--pc);color:#fff;font-size:11px;font-weight:700;margin-left:-4px;box-shadow:0 0 0 2px var(--card)}
 .notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -273,6 +278,7 @@ input[type=file]{font-size:15px;padding:10px 0}
     <div class="card" id="h-gr" hidden></div>
     <div class="card" id="h-ev"></div>
     <div class="card" id="h-todo"></div>
+    <div class="card" id="h-clean" hidden></div>
     <div class="card" id="h-bday"></div>
     <div class="card" id="h-notes"></div>
     <div class="stats"><div class="card" id="h-shop"></div><div class="card" id="h-fam"></div></div>
@@ -290,7 +296,7 @@ input[type=file]{font-size:15px;padding:10px 0}
   </section>
 
   <section id="v-shop" hidden>
-    <div class="seg" role="group" aria-label="Liste"><button data-lm="shop" aria-pressed="true">Einkauf</button><button data-lm="todo" aria-pressed="false">Aufgaben</button><button data-lm="notes" aria-pressed="false">Notizen</button><button data-lm="contacts" aria-pressed="false">Kontakte</button></div>
+    <div class="seg five" role="group" aria-label="Liste"><button data-lm="shop" aria-pressed="true">Einkauf</button><button data-lm="todo" aria-pressed="false">Aufgaben</button><button data-lm="clean" aria-pressed="false">Putzen</button><button data-lm="notes" aria-pressed="false">Notizen</button><button data-lm="contacts" aria-pressed="false">Kontakte</button></div>
     <div id="l-shop">
     <div class="prog" aria-hidden="true"><i id="bar"></i></div>
     <p class="status" id="shop-sum"></p>
@@ -309,6 +315,19 @@ input[type=file]{font-size:15px;padding:10px 0}
       <div id="todos"></div>
       <h3 class="cat">Checklisten-Vorlagen</h3>
       <div class="row" id="tpls"></div>
+    </div>
+    <div id="l-clean" hidden>
+      <div class="card hv" id="cl-help" hidden></div>
+      <div id="cl-list"></div>
+      <details class="form" id="cl-box" style="margin-top:16px"><summary style="min-height:44px;padding:0 4px"><h3 style="font-size:17px" id="cl-h">+ Putzaufgabe hinzufügen</h3></summary>
+        <input type="text" id="cl-t" maxlength="100" placeholder="Was? z. B. Backofen reinigen" aria-label="Putzaufgabe">
+        <div class="g2"><label class="lb">Raum<input type="text" id="cl-r" maxlength="40" list="cl-rooms" placeholder="z. B. Küche"></label><label class="lb">Wie oft?<select id="cl-iv"></select></label></div>
+        <datalist id="cl-rooms"></datalist>
+        <div class="g2"><label class="lb">Wer?<select id="cl-w"></select></label><label class="lb">Nächstes Mal ab<input type="date" id="cl-d"></label></div>
+        <div class="row"><button class="pri" id="cl-save">Speichern</button><button class="ghost" id="cl-cancel" hidden>Abbrechen</button><button class="ghost" id="cl-del" hidden>Löschen</button></div>
+        <p class="status" id="cl-st" style="margin:0"></p>
+      </details>
+      <div id="cl-all"></div>
     </div>
     <div id="l-notes" hidden>
       <div class="form"><textarea id="nt-t" rows="3" placeholder="Notiz für alle, z. B. WLAN-Passwort für Gäste: steht am Router" aria-label="Neue Notiz"></textarea><div class="row"><button class="pri" id="nt-add">An die Pinnwand</button></div></div>
@@ -372,9 +391,9 @@ input[type=file]{font-size:15px;padding:10px 0}
   <div class="row"><button class="pri" id="m-ok">Ja</button><button class="ghost" id="m-no">Abbrechen</button></div>
 </div></div>
 
-<script>window.APP_VERSION="1797885073";</script>
+<script>window.APP_VERSION="1797888517";</script>
 <script src="supabase.js"></script>
-<script src="boot.js?v=1797885073"></script>
+<script src="boot.js?v=1797888517"></script>
 <script>
 window.startApp=function(FAM,DB,ME){
 const $=i=>document.getElementById(i);
@@ -424,7 +443,7 @@ let meals=[],checks={},extras=[],hideDone=false,db=null,unsubs=[],loaded=false,t
 const HASH={home:'pinnwand',cal:'kalender',plan:'essen',shop:'listen'},TITLE={home:'Pinnwand',plan:'Wochenplan',shop:'Listen',cal:'Kalender'};let tab='home',listMode='shop';
 function setTab(t){
   for(const k in HASH){$('t-'+k).setAttribute('aria-selected',t===k);$('v-'+k).hidden=t!==k}
-  tab=t;$('weekbar').hidden=!(t==='plan'||(t==='shop'&&listMode==='shop'));$('who').hidden=t==='shop'&&listMode!=='todo';$('ptitle').textContent=TITLE[t];scrollTo(0,0);
+  tab=t;$('weekbar').hidden=!(t==='plan'||(t==='shop'&&listMode==='shop'));$('who').hidden=t==='shop'&&!['todo','clean'].includes(listMode);$('ptitle').textContent=TITLE[t];scrollTo(0,0);
   if(location.hash!=='#'+HASH[t])history.replaceState(null,'','#'+HASH[t]);
 }
 for(const k in HASH)$('t-'+k).onclick=()=>setTab(k);
@@ -687,6 +706,7 @@ const tdMatch=x=>who==='Alle'||!(x.who||[]).length||(x.who||[]).includes(who)||(
 function tdRow(x){const ps=x.who||[],du=dueTxt(x.due);return `<div class="td${x.done?' done':''}"><input type="checkbox" data-td="${esc(x.id)}"${x.done?' checked':''} aria-label="Erledigt"><div class="tx">${esc(x.title)}${du||x.group?`<small class="${x.due&&x.due<ymd(today)&&!x.done?'late':''}">${esc([x.group,du].filter(Boolean).join(' · '))}</small>`:''}</div><span>${ps.map(p=>`<i class="mav" style="--pc:${pcol(p)}">${ini(p)}</i>`).join('')}</span><button class="x" data-tdx="${esc(x.id)}" aria-label="Löschen">✕</button></div>`}
 const sortTd=(a,b)=>(a.done-b.done)||((a.due||'9')).localeCompare(b.due||'9')||(a.at||0)-(b.at||0);
 function nextBdays(){const t=parse(ymd(today));return BDAYS.map(([n,b])=>{const[by,bm,bd]=b.split('-').map(Number);let d=new Date(t.getFullYear(),bm-1,bd);if(d<t)d=new Date(t.getFullYear()+1,bm-1,bd);return{n,d,age:d.getFullYear()-by,days:Math.round((d-t)/864e5)}}).sort((a,b)=>a.days-b.days)}
+let cleans=[],cHelp={},clEdit=null,clWeek=null;
 let diet=null,dietDays={},dietTab=null;
 const dietOn=()=>diet&&Array.isArray(diet.concepts)&&diet.concepts.length&&(who==='Alle'||who===diet.owner);
 function dietK(d){const x=dietDays[d];return x&&x.k?x.k:0}
@@ -721,7 +741,7 @@ function renderHomeDiet(){
   c.innerHTML=`<h2>${esc(diet.owner)} heute<a>Plan</a></h2>`+(k?`<div class="dl2"><span class="chip" style="--pc:${pc}">${esc(diet.concepts[k-1].name)}</span></div>`+diet.concepts[k-1].meals.map(m=>`<p class="dl2"><b>${esc(m.slot)}:</b> ${esc(m.items.filter(i=>!/nach Wahl/.test(i)).join(', '))}</p>`).join(''):'<p class="dl2" style="color:var(--mut)">Für heute ist noch kein Konzept festgelegt. Tippen zum Auswählen.</p>');
 }
 $('h-diet').onclick=()=>{dietTab=dietK(ymd(today))||dietTab;setTab('plan');setTimeout(()=>$('dietbox').scrollIntoView({block:'start',behavior:'smooth'}),60)};
-function renderHome(){renderHomeDiet();
+function renderHome(){renderHomeDiet();renderHomeClean();
   const t=ymd(today),tm=ymd(addDays(today,1));
   const m=todayMeal;
   $('h-meal').innerHTML=`<h2>Heute Abend</h2>`+(m?`<h3>${esc(m.title)}</h3><p>${esc(m.time?m.time+' Min.':'')}${m.note?' · '+esc(m.note):''}</p>`:`<h3>Noch nichts geplant</h3><p>Tippen und die Woche aus der Rezeptsammlung füllen</p>`);
@@ -747,7 +767,7 @@ function renderHome(){renderHomeDiet();
   $('h-shop').innerHTML=`<h2>Einkauf</h2><b>${all-done}</b><span>offen · ${esc(weekLabel().split(' · ')[0])}</span>`;
   $('h-fam').innerHTML=`<h2>Familie</h2>`+KIDS.map(k=>`<span style="display:block;font-size:14px;color:var(--ink)"><b style="display:inline;font-size:14px">${k[0]}</b> · ${ageTxt(k[1])}</span>`).join('');
 }
-function setList(m){listMode=m;document.querySelectorAll('[data-lm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lm===m));for(const k of['shop','todo','notes','contacts'])$('l-'+k).hidden=k!==m;if(tab==='shop')setTab('shop')}
+function setList(m){listMode=m;document.querySelectorAll('[data-lm]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lm===m));for(const k of['shop','todo','clean','notes','contacts'])$('l-'+k).hidden=k!==m;if(tab==='shop')setTab('shop')}
 document.querySelector('#v-shop .seg').addEventListener('click',e=>{const b=e.target.closest('[data-lm]');if(b)setList(b.dataset.lm)});
 $('v-home').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-open]'))e.target.click()});
 $('v-home').addEventListener('click',async e=>{
@@ -780,6 +800,106 @@ $('todos').addEventListener('click',tdClick);$('h-todo').addEventListener('click
 const TPL={'Urlaub packen':['Koffer packen','Windeln und Feuchttücher','Reiseapotheke','Lieblingskuscheltiere','Ladekabel','Snacks für die Fahrt','Pflanzen gießen lassen','Müll rausbringen'],'Kindergeburtstag':['Gäste einladen','Kuchen backen','Deko besorgen','Mitgebsel kaufen','Spiele überlegen','Geschenk besorgen'],'Wochenend-Ausflug':['Ziel aussuchen','Wetter prüfen','Wechselkleidung','Proviant einpacken','Kinderwagen oder Trage']};
 $('tpls').innerHTML=Object.keys(TPL).map(k=>`<button class="ghost" data-tpl="${k}">+ ${k}</button>`).join('');
 $('tpls').onclick=async e=>{const b=e.target.closest('[data-tpl]');if(!b||!db)return;if(!(await ask('Checkliste „'+b.dataset.tpl+'“ mit '+TPL[b.dataset.tpl].length+' Aufgaben anlegen?')))return;for(const t of TPL[b.dataset.tpl])await addTodo(t,{group:b.dataset.tpl,due:''})};
+// Putzplan: clean/{id} {title,room,iv,who,turn,due,last,by,prev}; who = Name | 'alt' (abwechselnd) | 'help' (Putzhilfe) | '' (egal)
+// cleanhelp/default {name,days[0=Mo..6=So]}, cleanhelp/{Montag} {days} = Ausnahme für eine Woche
+const CIV={d1:['Täglich',1],d2:['Alle 2 Tage',2],d3:['Alle 3 Tage',3],w1:['Jede Woche',7],w2:['Alle 2 Wochen',14],w3:['Alle 3 Wochen',21],m1:['Jeden Monat',30],m2:['Alle 2 Monate',60],m3:['Alle 3 Monate',90],m6:['Alle 6 Monate',180],m12:['Einmal im Jahr',365]};
+const CROOMS=['Küche','Bad','Gäste-WC','Wohnzimmer','Schlafzimmer','Kinderzimmer','Flur','Ganzes Haus','Wäsche','Draußen'];
+const ADULTS=FP.filter(p=>!p.kid).map(p=>p.name);
+const now0=()=>ymd(new Date());// frisch, damit das Datum auch stimmt, wenn die App über Nacht offen bleibt
+const hName=()=>(cHelp.default||{}).name||'Putzhilfe',hOn=()=>!!cHelp.default;
+const hDays=mk=>((cHelp[mk]||cHelp.default||{}).days||[]).slice().sort((a,b)=>a-b);
+const hDates=mk=>hDays(mk).map(i=>ymd(addDays(parse(mk),i)));
+const hToday=()=>{const t=now0();return hOn()&&hDates(ymd(monday(parse(t)))).includes(t)};
+function clNext(iv,base){const n=Number(iv.slice(1)),d=parse(base);if(iv[0]==='m'){const l=new Date(d.getFullYear(),d.getMonth()+n+1,0).getDate();return ymd(new Date(d.getFullYear(),d.getMonth()+n,Math.min(d.getDate(),l)))}return ymd(addDays(d,iv[0]==='w'?n*7:n))}
+// Tag, an dem die Aufgabe wirklich dran ist: bei der Putzhilfe ihr Besuchstag in der fälligen Woche, sonst der nächste Besuch
+function clEff(x){
+  if(x.who!=='help'||!hOn())return x.due;
+  const t=now0(),m=monday(parse(x.due)),ds=hDates(ymd(m)).filter(d=>!x.last||d>x.last);
+  const def=cHelp.default.days||[];
+  // früher in derselben Woche nur, wenn der Besuch dorthin verlegt wurde (kein normaler Tag); fällt er aus, zählt der nächste
+  let r=ds.find(d=>d>=x.due)||ds.filter(d=>!def.includes((parse(d).getDay()+6)%7)).pop();
+  for(let k=1;!r&&k<=10;k++)r=hDates(ymd(addDays(m,7*k))).find(d=>!x.last||d>x.last);
+  r=r||x.due;return r<t&&hToday()?t:r;
+}
+const clWho=x=>x.who==='alt'?(ADULTS.includes(x.turn)?x.turn:ADULTS[0]):x.who;
+const clMatch=x=>{const w=clWho(x);return who==='Alle'||who==='Familie'||!w||w===who};
+const clWhoTxt=x=>x.who==='help'?hName():x.who==='alt'?'abwechselnd':x.who||'egal wer';
+function clDay(d){const t=now0();if(d===t)return 'heute';if(d===ymd(addDays(parse(t),1)))return 'morgen';return parse(d).toLocaleDateString('de-DE',d<t||d>ymd(addDays(parse(t),13))?{day:'numeric',month:'short',year:d.slice(0,4)!==t.slice(0,4)&&d>ymd(addDays(parse(t),180))?'numeric':undefined}:{weekday:'short',day:'numeric',month:'short'})}
+function clAv(x){const w=clWho(x);return x.who==='help'?`<i class="hp" title="${esc(hName())}">🧹</i>`:w?`<i class="mav" style="--pc:${pcol(w)}" title="${esc(w)}">${esc(ini(w))}</i>`:''}
+function clRow(x){const t=now0(),d=clEff(x),late=d<t;return `<div class="td cl"><input type="checkbox" data-cl="${esc(x.id)}" aria-label="${esc(x.title)} erledigt"><div class="tx" data-cledit="${esc(x.id)}">${esc(x.title)}<small class="${late?'late':''}">${esc([x.room,late?'offen seit '+clDay(d):clDay(d),x.who==='help'?hName():''].filter(Boolean).join(' · '))}</small></div>${clAv(x)}</div>`}
+const clSort=(a,b)=>clEff(a).localeCompare(clEff(b))||(a.room||'').localeCompare(b.room||'','de')||a.title.localeCompare(b.title,'de');
+function clGroups(){const t=now0(),so=ymd(addDays(monday(parse(t)),6)),nx=ymd(addDays(parse(so),7)),l=cleans.filter(clMatch).sort(clSort);
+  return{now:l.filter(x=>clEff(x)<=t),week:l.filter(x=>clEff(x)>t&&clEff(x)<=so),next:l.filter(x=>clEff(x)>so&&clEff(x)<=nx)}}
+function renderCleanHelp(){
+  const b=$('cl-help');b.hidden=!hOn();if(!hOn())return;
+  const t=now0(),cur=ymd(monday(parse(t)));if(!clWeek||clWeek<cur)clWeek=cur;
+  const ds=hDays(clWeek),ex=!!cHelp[clWeek],m=parse(clWeek),su=addDays(m,6);
+  b.innerHTML=`<div class="wkh"><button data-hw="-1" aria-label="Vorherige Woche"${clWeek<=cur?' disabled':''}>‹</button><h3>${esc(hName())} kommt ${clWeek===cur?'diese Woche':clWeek===ymd(addDays(parse(cur),7))?'nächste Woche':m.getDate()+'.'+(m.getMonth()+1)+'. – '+su.getDate()+'.'+(su.getMonth()+1)+'.'}</h3><button data-hw="1" aria-label="Nächste Woche">›</button></div>
+  <div class="dg">${DAYS.map((n,i)=>{const d=addDays(m,i);return `<button data-hd="${i}" aria-pressed="${ds.includes(i)}" class="${ymd(d)===t?'td':''}" aria-label="${n}, ${d.getDate()}.${d.getMonth()+1}."${ymd(d)<t?' disabled':''}><span>${n.slice(0,2)}</span><b>${d.getDate()}</b></button>`}).join('')}</div>
+  <p class="status" style="margin:6px 0 0">${ds.length?'':'Kommt in dieser Woche nicht. Die Aufgaben rutschen auf den nächsten Besuch. '}${ex?'Geändert nur für diese Woche.':'Tag antippen, um ihn für diese Woche zu ändern.'}</p>
+  ${ex?`<div class="row" style="margin-top:8px"><button class="ghost" data-hreset="1">Zurück auf normal</button>${ds.length?'<button class="ghost" data-hdef="1">Ab jetzt immer so</button>':''}</div>`:''}`;
+}
+function renderClean(){
+  renderCleanHelp();
+  const g=clGroups(),mo=ymd(monday(parse(now0()))),done=cleans.filter(x=>x.last&&x.last>=mo&&x.prev&&clMatch(x)).sort((a,b)=>b.last.localeCompare(a.last));
+  const sec=(h,l)=>l.length?`<h3 class="cat">${h}</h3><div class="list">${l.map(clRow).join('')}</div>`:'';
+  const hl=g.now.filter(x=>x.who==='help');
+  $('cl-list').innerHTML=!cleans.length?'<div class="empty"><h3>Noch keine Putzaufgaben</h3><p>Trag unten die erste ein. Nach dem Abhaken kommt sie im gewählten Rhythmus von selbst wieder.</p></div>':
+    (g.now.length?sec('Jetzt dran',g.now)+(hl.length>1?`<div class="row" style="margin-top:8px"><button class="ghost" data-clall="1">✓ Alles von ${esc(hName())} erledigt (${hl.length})</button></div>`:''):`<div class="empty"><p>Heute ist nichts dran${who!=='Alle'?' für '+esc(who):''}. ✨</p></div>`)
+    +sec('Noch diese Woche',g.week)+sec('Nächste Woche',g.next)
+    +(done.length?`<h3 class="cat">Diese Woche erledigt (${done.length})</h3><div class="list">${done.map(x=>`<div class="td cl done"><div class="tx" data-cledit="${esc(x.id)}">${esc(x.title)}<small>${esc([x.room,clDay(x.last),'wieder '+clDay(clEff(x))].filter(Boolean).join(' · '))}</small></div><button class="ghost reo" data-clundo="${esc(x.id)}">↩ Wieder offen</button></div>`).join('')}</div>`:'');
+  const rooms={};cleans.forEach(x=>(rooms[x.room||'Sonstiges']=rooms[x.room||'Sonstiges']||[]).push(x));
+  const wasOpen=!!$('cl-alld')?.open;
+  $('cl-all').innerHTML=cleans.length?`<details id="cl-alld"${wasOpen?' open':''}><summary style="min-height:44px;padding:0 4px"><h3 style="font-size:17px">Alle Aufgaben nach Raum (${cleans.length})</h3></summary>${Object.keys(rooms).sort((a,b)=>a.localeCompare(b,'de')).map(r=>`<h3 class="cat">${esc(r)}</h3><div class="list">${rooms[r].sort(clSort).map(x=>`<div class="td cl"><div class="tx" data-cledit="${esc(x.id)}">${esc(x.title)}<small>${esc([(CIV[x.iv]||[''])[0],clWhoTxt(x),'nächstes Mal '+clDay(clEff(x))].join(' · '))}</small></div><button class="ghost reo" data-cledit="${esc(x.id)}" aria-label="${esc(x.title)} bearbeiten">✎</button></div>`).join('')}</div>`).join('')}</details>`:'';
+  $('cl-rooms').innerHTML=[...new Set([...CROOMS,...cleans.map(x=>x.room).filter(Boolean)])].map(r=>`<option value="${esc(r)}">`).join('');
+  if(!clEdit&&!$('cl-box').open)clForm(null);
+}
+function renderHomeClean(){
+  const c=$('h-clean');c.hidden=!cleans.length;if(!cleans.length)return;
+  const g=clGroups(),t=now0(),hn=g.now.filter(x=>x.who==='help'),l=[...g.now,...g.week].filter(x=>x.who!=='help'),show=l.slice(0,5),hw=g.week.filter(x=>x.who==='help');
+  const hd=hw.length&&clEff(hw[0]),hc=hn.length||hw.filter(x=>clEff(x)===hd).length;
+  c.innerHTML=`<h2>Putzplan${l.length?' · '+l.length+' diese Woche':''}<a data-go="clean">Alle</a></h2>`
+    +(hc?`<div class="hrow"><i style="font-style:normal">🧹</i><span>${esc(hName())}: ${hc} ${hc===1?'Aufgabe':'Aufgaben'}<small>${hn.length?(hToday()?'kommt heute':'vom letzten Besuch noch nicht abgehakt'):'kommt '+(hd===ymd(addDays(parse(t),1))?'morgen':'am '+parse(hd).toLocaleDateString('de-DE',{weekday:'long'}))}</small></span>${hn.length?'<button class="ghost bdok" data-clall="1">✓ Alles erledigt</button>':''}</div>`:'')
+    +(show.length?`<div style="margin:0 -14px">${show.map(clRow).join('')}</div>`:hc?'':'<p class="status">Diese Woche ist alles sauber. ✨</p>');
+}
+function clToast(txt,undo){let u=$('undo');if(!u){u=document.createElement('div');u.id='undo';document.body.appendChild(u)}
+  u.innerHTML=`<span>${esc(txt)}</span>${undo?'<button>Rückgängig</button>':''}`;u.hidden=false;if(undo)u.querySelector('button').onclick=()=>{u.hidden=true;undo()};clearTimeout(undoT);undoT=setTimeout(()=>{u.hidden=true},5000)}
+async function clPatch(x,p){Object.assign(x,p);renderClean();renderHomeClean();try{await db.collection('clean').doc(x.id).update(p)}catch(er){setStatus('Konnte nicht speichern.');clToast('Konnte nicht gespeichert werden. Bitte nochmal versuchen.')}}
+function clDone(x){
+  const t=now0(),len=(CIV[x.iv]||CIV.w1)[1],tol=Math.min(6,Math.floor(len*.45)),diff=Math.abs(Math.round((parse(t)-parse(x.due))/864e5));
+  const p={due:clNext(CIV[x.iv]?x.iv:'w1',diff<=tol?x.due:t),last:t,by:ME.name,prev:{due:x.due,last:x.last||'',turn:x.turn||''}};
+  if(x.who==='alt'&&ADULTS.length)p.turn=ADULTS[(ADULTS.indexOf(clWho(x))+1)%ADULTS.length];
+  return clPatch(x,p)}
+const clUndo=x=>x.prev?clPatch(x,{due:x.prev.due,last:x.prev.last,turn:x.prev.turn,prev:null}):null;
+function clForm(x){
+  clEdit=x?x.id:null;$('cl-h').textContent=x?'Putzaufgabe bearbeiten':'+ Putzaufgabe hinzufügen';$('cl-cancel').hidden=$('cl-del').hidden=!x;
+  $('cl-iv').innerHTML=Object.keys(CIV).map(k=>`<option value="${k}">${CIV[k][0]}</option>`).join('');
+  $('cl-w').innerHTML=[['','Egal wer'],...(ADULTS.length>1?[['alt','Abwechselnd']]:[]),...ADULTS.map(n=>[n,n]),...(hOn()||x&&x.who==='help'?[['help',hName()]]:[])].map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');
+  $('cl-t').value=x?x.title:'';$('cl-r').value=x?x.room||'':'';$('cl-iv').value=x&&CIV[x.iv]?x.iv:'w1';$('cl-w').value=x?x.who||'':'';$('cl-d').value=x?x.due:now0()}
+$('cl-cancel').onclick=()=>{$('cl-box').open=false;clForm(null);$('cl-st').textContent=''};
+$('cl-save').onclick=async()=>{
+  const title=$('cl-t').value.trim().slice(0,100);if(!db)return;if(!title){$('cl-st').textContent='Bitte eintragen, was zu tun ist.';$('cl-t').focus();return}
+  const x=clEdit&&cleans.find(c=>c.id===clEdit),d={title,room:$('cl-r').value.trim().slice(0,40),iv:$('cl-iv').value,who:$('cl-w').value,due:$('cl-d').value||now0()};
+  if(d.who==='alt')d.turn=x&&x.turn||ADULTS[0];
+  if(x&&x.due!==d.due)d.prev=null;
+  $('cl-save').disabled=true;
+  try{if(x)await db.collection('clean').doc(x.id).update(d);else await db.collection('clean').add({...d,at:Date.now()});$('cl-box').open=false;clForm(null);$('cl-st').textContent='';clToast('„'+title+'“ gespeichert')}
+  catch(er){$('cl-st').textContent='Konnte nicht speichern.'}
+  $('cl-save').disabled=false};
+$('cl-del').onclick=async()=>{const x=cleans.find(c=>c.id===clEdit);if(!x||!db||!(await ask('„'+x.title+'“ ganz aus dem Putzplan löschen?')))return;try{await db.collection('clean').doc(x.id).delete();$('cl-box').open=false;clForm(null)}catch(er){$('cl-st').textContent='Konnte nicht löschen.'}};
+async function hSave(id,d){if(d)cHelp[id]=d;else delete cHelp[id];renderClean();renderHomeClean();try{const r=db.collection('cleanhelp').doc(id);d?await r.set(d):await r.delete()}catch(er){setStatus('Konnte nicht speichern.');clToast('Konnte nicht gespeichert werden. Bitte nochmal versuchen.')}}
+async function cleanClick(e){
+  if(!db)return;const q=s=>e.target.closest(s);let b;
+  if(b=q('[data-cl]')){const x=cleans.find(c=>c.id===b.dataset.cl);if(x){clDone(x);clToast('Erledigt, wieder dran '+clDay(clEff(x)),()=>clUndo(x.id?cleans.find(c=>c.id===x.id)||x:x))}return}
+  if(q('[data-clall]')){const l=clGroups().now.filter(x=>x.who==='help'),ids=l.map(x=>x.id);l.forEach(clDone);clToast(ids.length+' Aufgaben abgehakt',()=>ids.forEach(i=>{const x=cleans.find(c=>c.id===i);if(x)clUndo(x)}));return}
+  if(b=q('[data-clundo]')){const x=cleans.find(c=>c.id===b.dataset.clundo);if(x)clUndo(x);return}
+  if(b=q('[data-cledit]')){const x=cleans.find(c=>c.id===b.dataset.cledit);if(!x)return;setList('clean');setTab('shop');clForm(x);$('cl-st').textContent='';$('cl-box').open=true;setTimeout(()=>$('cl-box').scrollIntoView({block:'center',behavior:'smooth'}),50);return}
+  if(b=q('[data-hw]')){clWeek=ymd(addDays(parse(clWeek),7*Number(b.dataset.hw)));renderCleanHelp();return}
+  if(b=q('[data-hd]')){const i=Number(b.dataset.hd),s=new Set(hDays(clWeek));s.has(i)?s.delete(i):s.add(i);const n=[...s].sort((a,b)=>a-b),def=[...(cHelp.default.days||[])].sort((a,b)=>a-b);hSave(clWeek,String(n)===String(def)?null:{days:n});return}
+  if(q('[data-hreset]')){hSave(clWeek,null);return}
+  if(q('[data-hdef]')){const n=hDays(clWeek);await hSave('default',{...cHelp.default,days:n});hSave(clWeek,null)}
+}
+for(const i of['l-clean','h-clean'])$(i).addEventListener('click',cleanClick);
 // Notizen
 let ncol=0;
 function renderNotes(){const l=[...notes].sort((a,b)=>(b.pinned-a.pinned)||(b.at||0)-(a.at||0));$('notes').innerHTML=l.length?l.map(n=>`<div class="note" style="--pc:${n.color||NCOL[0]}"><p>${esc(n.text)}</p><div class="row"><button data-pin="${esc(n.id)}">${n.pinned?'Lösen':'Anheften'}</button><button data-ndel="${esc(n.id)}">Löschen</button></div></div>`).join(''):'<div class="empty" style="grid-column:1/-1"><p>Noch keine Notizen.</p></div>'}
@@ -922,7 +1042,7 @@ $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){$('sheet').cla
   else if(q==='shop'){setList('shop');setTab('shop');setTimeout(()=>$('extra').focus(),50)}
   else{setList('notes');setTab('shop');setTimeout(()=>$('nt-t').focus(),50)}});
 renderTdWho();
-function render(){renderPlan();renderShop();renderCal();renderHome();renderTodos();renderNotes();renderContacts()}
+function render(){renderPlan();renderShop();renderCal();renderHome();renderTodos();renderClean();renderNotes();renderContacts()}
 
 function setStatus(t){$('status').textContent=t}
 
@@ -1095,6 +1215,8 @@ db=DB;
   db.collection('bgift').onSnapshot(s=>{bgift={};s.docs.forEach(d=>{bgift[d.id]=d.data()||{}});renderHome();if(!giftEdit)renderCal()},()=>{});
   db.collection('bdone').onSnapshot(s=>{bdone={};s.docs.forEach(d=>{bdone[d.id]=true});renderCal();renderHome()},()=>{});
   db.collection('todos').onSnapshot(s=>{todos=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.title);renderTodos();renderHome()},()=>{});
+  db.collection('clean').onSnapshot(s=>{cleans=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.title&&typeof x.due==='string');renderClean();renderHomeClean()},()=>{});
+  db.collection('cleanhelp').onSnapshot(s=>{cHelp={};s.docs.forEach(d=>{cHelp[d.id]=d.data()||{}});renderClean();renderHomeClean()},()=>{});
   db.collection('notes').onSnapshot(s=>{notes=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.text);renderNotes();renderHome()},()=>{});
   db.collection('contacts').onSnapshot(s=>{contacts=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.name);renderContacts()},()=>{});
   db.collection('events').onSnapshot(s=>{events=s.docs.map(d=>({id:d.id,...d.data()})).filter(e=>e&&typeof e.date==='string'&&e.title);renderCal();renderHome()},e=>setStatus('Termine konnten nicht geladen werden.'));
