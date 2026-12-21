@@ -7,3 +7,4 @@ Gemeinsamer Familienkalender, Wochenplan mit Einkaufsliste, Aufgaben, Notizen un
 - Im Code stehen keine persönlichen Daten.
 - Wetter: [Open-Meteo](https://open-meteo.com/).
 - `supabase.js` ist die unveränderte UMD-Version von `@supabase/supabase-js` 2.120.1 (MIT-Lizenz).
+- `sterne.js` ist der Sternchen-Bereich für die Kinder (Aufgaben, Sterne, gemeinsames Sternenglas). Direkt öffnen: `#sterne`.
