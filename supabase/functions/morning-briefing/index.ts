@@ -23,11 +23,11 @@ const mondayOf = (d: Date) => addDays(d, -((d.getUTCDay() + 6) % 7));
 const WD: Record<string, number> = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 const DAYNAMES = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
-type Ev = { id: string; title: string; date: string; end?: string; time?: string; note?: string; persons?: string[]; rrule?: string; exdates?: string[]; car?: boolean; virtual?: boolean };
+type Ev = { id: string; title: string; date: string; end?: string; endTime?: string; time?: string; note?: string; persons?: string[]; rrule?: string; exdates?: string[]; car?: boolean; virtual?: boolean };
 
 function rule(r?: string) { const o: Record<string, string> = {}; String(r || "").replace(/^RRULE:/i, "").split(";").forEach((p) => { const [k, v] = p.split("="); if (k && v) o[k.toUpperCase()] = v.toUpperCase(); }); return o; }
-function occursOn(e: Ev, d: string): boolean {
-  if (!e.rrule) return e.date === d || (!!e.end && e.date <= d && e.end >= d);
+function startsOn(e: Ev, d: string): boolean {
+  if (!e.rrule) return e.date === d;
   if (d < e.date || (e.exdates || []).includes(d)) return false;
   const r = rule(e.rrule), iv = Math.max(1, Number(r.INTERVAL) || 1);
   if (r.UNTIL) { const m = r.UNTIL.match(/^(\d{4})(\d{2})(\d{2})/); if (m && d > `${m[1]}-${m[2]}-${m[3]}`) return false; }
@@ -44,7 +44,21 @@ function occursOn(e: Ev, d: string): boolean {
   }
   return false;
 }
-const isBday = (e: Ev) => !!(e.virtual || /FREQ=YEARLY/i.test(e.rrule || ""));
+// Mehrtägige Termine: end = letzter Tag (einschließlich). Liefert den wievielten Tag (0 = erster) oder -1.
+const spanOf = (e: Ev) => (e.end && e.end > e.date ? dayDiff(e.date, e.end) : 0);
+function dayIndex(e: Ev, d: string): number {
+  const span = spanOf(e);
+  if (!e.rrule) { const i = dayDiff(e.date, d); return i >= 0 && i <= span ? i : -1; }
+  for (let i = 0; i <= span; i++) if (startsOn(e, ymd(addDays(parse(d), -i)))) return i;
+  return -1;
+}
+const occursOn = (e: Ev, d: string) => dayIndex(e, d) >= 0;
+function timeText(e: Ev, d: string): string {
+  const span = spanOf(e), i = dayIndex(e, d);
+  if (!span || i === 0) return e.time || "ganztägig";
+  return i === span && e.endTime ? `bis ${e.endTime}` : "ganztägig";
+}
+const isBday = (e: Ev) => !!(e.virtual || (/FREQ=YEARLY/i.test(e.rrule || "") && !spanOf(e)));
 const bkey = (e: Ev, year: string) => (e.virtual ? "bd-" + ((e.persons || [])[0] || "") : e.id) + "_" + year;
 
 const WMO: Record<number, string> = { 0: "sonnig", 1: "überwiegend sonnig", 2: "teils bewölkt", 3: "bewölkt", 45: "Nebel", 48: "Nebel", 51: "leichter Niesel", 53: "Niesel", 55: "starker Niesel", 61: "leichter Regen", 63: "Regen", 65: "starker Regen", 66: "gefrierender Regen", 67: "gefrierender Regen", 71: "leichter Schnee", 73: "Schnee", 75: "starker Schnee", 77: "Schneegriesel", 80: "Regenschauer", 81: "kräftige Schauer", 82: "heftige Schauer", 85: "Schneeschauer", 86: "Schneeschauer", 95: "Gewitter", 96: "Gewitter", 99: "Gewitter" };
@@ -99,7 +113,7 @@ Deno.serve(async (req) => {
   const todays = events.filter((e) => occursOn(e, today));
   const vNames = new Set(todays.filter((e) => e.virtual).map((e) => (e.persons || [])[0]));
   const bdays = todays.filter((e) => isBday(e) && !bdone.has(bkey(e, year)) && (e.virtual || !(e.persons || []).some((p) => vNames.has(p))));
-  const appts = todays.filter((e) => !isBday(e)).sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  const appts = todays.filter((e) => !isBday(e)).sort((a, b) => (dayIndex(a, today) ? "" : a.time || "").localeCompare(dayIndex(b, today) ? "" : b.time || ""));
   // Geschenk fehlt: Geburtstage in 1–7 Tagen ohne Geschenk
   const soon: string[] = [], soonSeen = new Set<string>();
   for (let i = 1; i <= 7; i++) { const d = ymd(addDays(t, i)); for (const e of events) if (isBday(e) && occursOn(e, d) && !bgift.has(bkey(e, d.slice(0, 4))) && !(!e.virtual && (e.persons || []).some((p) => events.some((v) => v.virtual && (v.persons || [])[0] === p && occursOn(v, d)))) && !soonSeen.has(e.id) && soonSeen.add(e.id)) soon.push(`${e.title.replace(/ ?Geburtstag ?/i, " ").replace(/[🎁❤️]/gu, "").trim()} (in ${i} ${i === 1 ? "Tag" : "Tagen"})`); }
@@ -124,7 +138,7 @@ Deno.serve(async (req) => {
     const match = (e: Ev) => !filt.length || (e.persons || []).some((p) => filt.includes(p) || p === "Familie");
     const lines: string[] = [];
     const ap = appts.filter(match);
-    lines.push(ap.length ? "📅 " + ap.map((e) => `${e.time || "ganztägig"} ${e.title}${e.car ? " 🚗" : ""}`).join(" · ") : "📅 Keine Termine heute");
+    lines.push(ap.length ? "📅 " + ap.map((e) => `${timeText(e, today)} ${e.title}${e.car ? " 🚗" : ""}`).join(" · ") : "📅 Keine Termine heute");
     if (bdays.length) lines.push("🎂 " + bdays.map((e) => e.title).join(", ") + " – gratulieren!");
     if (meal?.title) lines.push("🍽 " + meal.title);
     if (diet && name && name === diet.owner && dk && diet.concepts?.[dk - 1]) lines.push("🥗 Dein Plan: " + diet.concepts[dk - 1].name);
