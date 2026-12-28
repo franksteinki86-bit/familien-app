@@ -155,10 +155,16 @@ details.day.today .dl{background:var(--acc);color:#fff}details.day.today .dl sma
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
 .grid .wd{font-size:11px;color:var(--mut);font-weight:700;padding:4px 0}
 .grid button{min-height:48px;padding:4px 0 2px;border-radius:12px;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:14px;font-weight:600}
-.grid button.out{color:var(--mut);opacity:.45}
+.grid button.out{color:var(--mut)}.grid button.out>span,.grid button.out>i{opacity:.45}
 .grid button.td span{background:var(--acc);color:#fff;border-radius:99px;min-width:26px;line-height:26px}
 .grid button.sel{background:var(--acc2)}
 .grid button span{min-width:26px;line-height:26px}
+.form .g2.dt{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.grid button{position:relative}
+.grid u{display:block;flex:none;width:100%;text-decoration:none}
+.grid s{position:absolute;z-index:1;left:1px;height:15px;line-height:15px;padding:0 5px;border-radius:5px;background:color-mix(in srgb,var(--pc) 28%,var(--card));border-left:3px solid var(--pc);color:var(--ink);font-size:10px;font-weight:700;text-align:left;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.grid s.cl{border-left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.grid s.cr{border-top-right-radius:0;border-bottom-right-radius:0}
 .grid i{display:flex;gap:2px;height:6px}
 .grid i b{width:5px;height:5px;border-radius:50%;background:var(--pc)}
 .lb{font-size:12px;color:var(--mut);font-weight:600;display:grid;gap:4px}
@@ -352,8 +358,9 @@ input[type=file]{font-size:15px;padding:10px 0}
     <div id="cal"></div>
     <details class="form" style="margin-top:12px" id="addbox"><summary style="min-height:44px;padding:0 4px"><h3 style="font-size:17px" id="add-h">+ Termin eintragen</h3></summary>
       <input type="text" id="e-title" placeholder="Was? z. B. Kinderarzt U-Untersuchung" aria-label="Titel">
-      <input type="date" id="e-date" aria-label="Datum">
-      <div class="g2"><label class="lb">Von<input type="time" id="e-time" aria-label="Beginn (optional)"></label><label class="lb">Bis<input type="time" id="e-end" aria-label="Ende (optional)"></label></div>
+      <div class="lb">Von<div class="g2 dt"><input type="date" id="e-date" aria-label="Erster Tag"><input type="time" id="e-time" aria-label="Beginn, Uhrzeit (optional)"></div></div>
+      <div class="lb">Bis<div class="g2 dt"><input type="date" id="e-dend" aria-label="Letzter Tag"><input type="time" id="e-end" aria-label="Ende, Uhrzeit (optional)"></div></div>
+      <p class="status" id="e-span" style="margin:0" hidden></p>
       <input type="text" id="e-place" placeholder="Wo? (optional)" aria-label="Ort">
       <input type="text" id="e-note" placeholder="Notiz (optional)" aria-label="Notiz">
       <label class="lb">Wiederholen<select id="e-rep"><option value="">Nie</option><option value="FREQ=WEEKLY">Jede Woche</option><option value="FREQ=WEEKLY;INTERVAL=2">Alle 2 Wochen</option><option value="FREQ=MONTHLY">Jeden Monat</option><option value="FREQ=YEARLY">Jedes Jahr</option></select></label>
@@ -392,9 +399,9 @@ input[type=file]{font-size:15px;padding:10px 0}
   <div class="row"><button class="pri" id="m-ok">Ja</button><button class="ghost" id="m-no">Abbrechen</button></div>
 </div></div>
 
-<script>window.APP_VERSION="1797888967";</script>
+<script>window.APP_VERSION="1798462242";</script>
 <script src="supabase.js"></script>
-<script src="boot.js?v=1797888967"></script>
+<script src="boot.js?v=1798462242"></script>
 <script>
 window.startApp=function(FAM,DB,ME){
 const $=i=>document.getElementById(i);
@@ -530,7 +537,7 @@ function renderShop(){
 // --- Personen & Termine ---
 const PEOPLE=[...FP.map(p=>[p.name,p.color||'#6c6250']),['Familie','#6c6250']];
 const pcol=n=>(PEOPLE.find(p=>p[0]===n)||[0,'#6c6250'])[1];
-let who='Alle',events=[],showPast=false,openEv=null,newWho=new Set();
+let who='Alle',events=[],showPast=false,openEv=null,openDay=null,newWho=new Set();
 try{who=localStorage.getItem('who')||'Alle'}catch(e){}
 function showTip(k){return who==='Alle'||who==='Familie'||(k==='kids'?KITA:BABY).includes(who)}
 function renderWho(){
@@ -565,18 +572,34 @@ function expand(e,from,to){
   return out;
 }
 let bdone={},bgift={},giftEdit=null;
-const isBday=e=>!!(e.virtual||/FREQ=YEARLY/i.test(e.rrule||''));
+// Mehrtägig: end = letzter Tag (einschließlich), endTime = Uhrzeit am letzten Tag
+const isMulti=e=>!!(e.end&&e.end>e.date);
+const isBday=e=>!!(e.virtual||(/FREQ=YEARLY/i.test(e.rrule||'')&&!isMulti(e)));
 const bkey=e=>(e.virtual?'bd-'+((e.persons||[])[0]||''):(e.series||String(e.id).split('@')[0]))+'_'+String(e.date).slice(0,4);
 function allEv(){const from=ymd(addDays(today,-400)),to=ymd(addDays(today,500));return events.flatMap(e=>e.rrule?expand(e,from,to):[e]).concat(bdayEvents()).filter(e=>!(isBday(e)&&bdone[bkey(e)]))}
 const onDay=(e,d)=>e.date===d||(e.end&&e.date<=d&&e.end>=d);
-function tRange(e){if(!e.time)return[0,1440];const[h,m]=e.time.split(':').map(Number),a=h*60+m;const b=(String(e.note||'').match(/bis (\d{1,2}):(\d{2})/)||[]);return[a,b[1]?b[1]*60+ +b[2]:a+60]}
-function carClash(e){if(!e.car)return false;const r=tRange(e);return allEv().some(o=>o!==e&&o.car&&o.id!==e.id&&onDay(o,e.date)&&(()=>{const q=tRange(o);return q[0]<r[1]&&r[0]<q[1]})())}
-function evCard(e,t){
+const dayNo=d=>Math.round(Date.UTC(...d.split('-').map((x,i)=>i===1?x-1:+x))/864e5);
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+// Zeitraum in Minuten, über Tagesgrenzen hinweg vergleichbar
+function tRange(e){
+  const d0=dayNo(e.date)*1440;
+  if(isMulti(e)){const d1=dayNo(e.end)*1440;return[d0+(e.time?mins(e.time):0),d1+(e.endTime?mins(e.endTime):1440)]}
+  if(!e.time)return[d0,d0+1440];
+  const a=mins(e.time),b=(String(e.note||'').match(/bis (\d{1,2}):(\d{2})/)||[]);return[d0+a,d0+(b[1]?b[1]*60+ +b[2]:a+60)]}
+function carClash(e){if(!e.car)return false;const r=tRange(e);return allEv().some(o=>o.car&&o.id!==e.id&&(()=>{const q=tRange(o);return q[0]<r[1]&&r[0]<q[1]})())}
+// Uhrzeit-Text für einen bestimmten Tag eines Termins (day leer = erster Tag)
+function evTime(e,day,all='ganztägig'){
+  if(!isMulti(e)||!day||day===e.date)return e.time||all;
+  return day===e.end&&e.endTime?'bis '+e.endTime:all}
+const dShort=d=>parse(d).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',...(Math.abs(dayNo(d)-dayNo(ymd(today)))>300?{year:'numeric'}:{})});
+function evSpan(e,day){if(!isMulti(e))return '';const n=dayNo(e.end)-dayNo(e.date)+1;
+  return dShort(e.date)+(e.time?', '+e.time:'')+' – '+dShort(e.end)+(e.endTime?', '+e.endTime:'')+' · '+(day?'Tag '+(dayNo(day)-dayNo(e.date)+1)+' von '+n:n+' Tage').replace(/ /g,'\u00a0')}
+function evCard(e,day){
   const ps=e.persons||[];
   const bk=isBday(e)?bkey(e):'',gf=bk&&bgift[bk];
   const bok=isBday(e)?`<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center">${gf&&gf.text?`<span class="chip" style="--pc:#1f8a5f">🎁 ${esc(gf.text)}</span>`:''}<button class="ghost bdok" data-gift="${esc(bk)}">🎁 ${gf?'Geschenk ändern':'Geschenk / Idee'}</button>${e.date<=ymd(today)?`<button class="ghost bdok" data-bdok="${esc(bk)}">✓ Gratuliert</button>`:''}</div>${giftEdit===bk?`<div class="gedit"><input type="text" id="g-in" placeholder="Geschenk oder Idee, z. B. Buch" value="${esc((gf||{}).text||'')}" maxlength="120"><button class="pri" data-gsave="${esc(bk)}">Speichern</button>${gf?`<button class="ghost" data-grem="${esc(bk)}">Entfernen</button>`:''}</div>`:''}`:'';
   if(e.virtual)return `<div class="ev bdev" style="--pc:${pcol(ps[0])}"><div class="tm">ganztägig</div><div class="tx"><h3>${esc(e.title)}</h3><div><span class="chip" style="--pc:${pcol(ps[0])}">${esc(ps[0])}</span></div>${bok}</div></div>`;
-  return `<div class="ev${openEv===e.id?' open':''}" data-ev="${esc(e.id)}" style="--pc:${pcol(ps[0])}"><div class="tm">${esc(e.time||(e.end?'bis '+parse(e.end).getDate()+'.'+(parse(e.end).getMonth()+1)+'.':'ganztägig'))}</div><div class="tx"><h3>${esc(e.title)}</h3>
+  return `<div class="ev${openEv===e.id&&(!day||!openDay||openDay===day)?' open':''}" data-ev="${esc(e.id)}" data-on="${day||''}" style="--pc:${pcol(ps[0])}"><div class="tm">${esc(evTime(e,day))}</div><div class="tx"><h3>${esc(e.title)}</h3>${isMulti(e)?`<p>${esc(evSpan(e,day))}</p>`:''}
       <div>${ps.map(p=>`<span class="chip" style="--pc:${pcol(p)}">${esc(p)}</span>`).join('')}${e.gcal?'<span class="chip" style="--pc:#4285f4">Google</span>':''}${e.car?`<span class="chip" style="--pc:${carClash(e)?'#d63a24':'#475569'}">${carClash(e)?'Auto doppelt gebraucht!':'Auto'}</span>`:''}${e.rrule?'<span class="rp"> ↻ wiederkehrend</span>':''}</div>${bok}
       ${e.place?`<p>${esc(e.place)}</p>`:''}${e.note?`<p>${esc(e.note)}</p>`:''}
       <div class="ed"><button data-evedit="1" style="font-weight:700">✎ Bearbeiten</button>${PEOPLE.map(p=>`<button aria-pressed="${ps.includes(p[0])}" data-tog="${p[0]}" style="--pc:${p[1]}"><span class="ck"></span>${p[0]}</button>`).join('')}<button data-evcar="1" aria-pressed="${!!e.car}" style="--pc:#475569"><span class="ck"></span>Auto</button>${e.occ?'<button data-evskip="1">Nur diesmal entfernen</button>':''}<button data-evdel="1">${e.occ?'Ganze Serie löschen':'Löschen'}</button></div></div></div>`;
@@ -586,11 +609,21 @@ function renderMonth(){
   const y=calMonth.getFullYear(),m=calMonth.getMonth(),start=monday(new Date(y,m,1)),t=ymd(today);
   const evs=allEv().filter(evMatches);
   let h=`<div class="mh"><button id="mp" aria-label="Vorheriger Monat">‹</button><h3>${calMonth.toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</h3><button id="mn" aria-label="Nächster Monat">›</button></div><div class="grid">`+['Mo','Di','Mi','Do','Fr','Sa','So'].map(d=>`<div class="wd">${d}</div>`).join('');
+  const multi=evs.filter(isMulti).sort((a,b)=>a.date.localeCompare(b.date)||b.end.localeCompare(a.end)||a.title.localeCompare(b.title));
+  let bars=[],lanes=0,inBar=new Set();
+  // Balken einer Woche auf höchstens 3 Zeilen verteilen; was nicht passt, bleibt ein Punkt
+  const layWeek=ws=>{const a=ymd(ws),z=ymd(addDays(ws,6)),free=[];bars=[];inBar=new Set();
+    for(const e of multi){if(e.date>z||e.end<a)continue;
+      const c0=e.date<a?0:dayNo(e.date)-dayNo(a),c1=e.end>z?6:dayNo(e.end)-dayNo(a);
+      let l=0;while(free[l]!=null&&free[l]>=c0)l++;if(l>2)continue;free[l]=c1;inBar.add(e.id);
+      bars.push({e,c0,n:c1-c0+1,l,cl:e.date<a,cr:e.end>z})}
+    lanes=free.length};
   for(let k=0;k<42;k++){
     const d=addDays(start,k),ds=ymd(d);
     if(k===35&&d.getMonth()!==m)break;
-    const cols=[...new Set(evs.filter(e=>onDay(e,ds)).flatMap(e=>(e.persons||[]).slice(0,1)))].slice(0,4);
-    h+=`<button data-day="${ds}" class="${d.getMonth()!==m?'out ':''}${ds===t?'td ':''}${ds===selDay?'sel':''}" aria-label="${d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}"><span>${d.getDate()}</span><i>${cols.map(p=>`<b style="--pc:${pcol(p)}"></b>`).join('')}</i></button>`;
+    if(k%7===0)layWeek(d);
+    const cols=[...new Set(evs.filter(e=>onDay(e,ds)&&!inBar.has(e.id)).flatMap(e=>(e.persons||[]).slice(0,1)))].slice(0,4);
+    h+=`<button data-day="${ds}" class="${d.getMonth()!==m?'out ':''}${ds===t?'td ':''}${ds===selDay?'sel':''}" aria-label="${d.toLocaleDateString('de-DE',{day:'numeric',month:'long'})}"><span>${d.getDate()}</span>${lanes?`<u style="height:${lanes*17-2}px"></u>`:''}${bars.filter(b=>b.c0===k%7).map(b=>`<s class="${b.cl?'cl ':''}${b.cr?'cr':''}" style="--pc:${pcol((b.e.persons||[])[0])};top:${33+b.l*17}px;width:calc(${b.n*100}% + ${(b.n-1)*2-2}px)">${esc(b.e.title)}</s>`).join('')}<i>${cols.map(p=>`<b style="--pc:${pcol(p)}"></b>`).join('')}</i></button>`;
   }
   $('mon').innerHTML=h+'</div>';
 }
@@ -602,14 +635,14 @@ function renderCal(){
     const ws=monday(parse(selDay)),we=addDays(ws,6),evs=allEv().filter(evMatches);
     let h=`<div class="card" style="padding:10px;margin-bottom:6px"><div class="wkh"><button data-wk="-1" aria-label="Vorherige Woche">‹</button><h3>${ws.getDate()}.${ws.getMonth()+1}. – ${we.getDate()}.${we.getMonth()+1}.${we.getFullYear()}</h3><button data-wk="1" aria-label="Nächste Woche">›</button></div></div>`;
     for(let k=0;k<7;k++){const d=addDays(ws,k),ds=ymd(d),l=evs.filter(e=>onDay(e,ds)).sort(sortEv);
-      h+=`<h3 class="dh">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}${ds===t?' · heute':''}</h3>`+(l.length?l.map(e=>evCard(e,t)).join(''):'<p class="status" style="margin-left:4px">Nichts geplant</p>')}
+      h+=`<h3 class="dh">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}${ds===t?' · heute':''}</h3>`+(l.length?l.map(e=>evCard(e,ds)).join(''):'<p class="status" style="margin-left:4px">Nichts geplant</p>')}
     $('add-h').textContent='+ Termin eintragen';$('cal').innerHTML=h;return;
   }
   if(calMode==='month'){
     renderMonth();
     const d=parse(selDay),list=allEv().filter(evMatches).filter(e=>onDay(e,selDay)).sort(sortEv);
     $('add-h').textContent='+ Termin am '+d.toLocaleDateString('de-DE',{day:'numeric',month:'long'});
-    $('cal').innerHTML=`<h3 class="dh">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</h3>`+(list.length?list.map(e=>evCard(e,t)).join(''):'<div class="empty"><p>Keine Termine an diesem Tag.</p></div>');
+    $('cal').innerHTML=`<h3 class="dh">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</h3>`+(list.length?list.map(e=>evCard(e,selDay)).join(''):'<div class="empty"><p>Keine Termine an diesem Tag.</p></div>');
     return;
   }
   $('add-h').textContent='+ Termin eintragen';
@@ -619,7 +652,7 @@ function renderCal(){
   let last='',h='';
   for(const e of list){
     if(e.date!==last){last=e.date;const d=parse(e.date);h+=`<h3 class="dh">${d.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}${e.date===t?' · heute':e.date<t&&(e.end||'')>=t?' · läuft noch':''}</h3>`}
-    h+=evCard(e,t);
+    h+=evCard(e);
   }
   $('cal').innerHTML=h;
 }
@@ -628,13 +661,13 @@ $('mon').addEventListener('click',e=>{
   if(e.target.closest('#mn')){calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderCal();return}
   const b=e.target.closest('[data-day]');if(!b)return;
   selDay=b.dataset.day;const d=parse(selDay);if(d.getMonth()!==calMonth.getMonth())calMonth=new Date(d.getFullYear(),d.getMonth(),1);
-  $('e-date').value=selDay;renderCal();
+  setFormDate(selDay);renderCal();
 });
 $('m-month').onclick=()=>{calMode='month';renderCal()};
 $('m-list').onclick=()=>{calMode='list';renderCal()};
 $('m-week').onclick=()=>{calMode='week';renderCal()};
 $('cal').addEventListener('click',async e=>{
-  const wk=e.target.closest('[data-wk]');if(wk){selDay=ymd(addDays(parse(selDay),7*Number(wk.dataset.wk)));$('e-date').value=selDay;renderCal();return}
+  const wk=e.target.closest('[data-wk]');if(wk){selDay=ymd(addDays(parse(selDay),7*Number(wk.dataset.wk)));setFormDate(selDay);renderCal();return}
   if(e.target.closest('.gedit'))return;
   const card=e.target.closest('[data-ev]');if(!card)return;
   const occId=card.dataset.ev,ev=events.find(x=>x.id===occId.split('@')[0]);if(!ev)return;
@@ -645,19 +678,26 @@ $('cal').addEventListener('click',async e=>{
   if(e.target.closest('[data-evskip]')&&db){const ds=occId.split('@')[1];const ex=[...new Set([...(ev.exdates||[]),ds])];ev.exdates=ex;renderCal();renderHome();try{await db.collection('events').doc(ev.id).update({exdates:ex})}catch(er){setStatus('Konnte nicht speichern.')}return}
   if(e.target.closest('[data-evedit]')){startEdit(ev);return}
   if(e.target.closest('[data-evdel]')&&db){if(await ask((ev.rrule?'Alle Termine der Serie „':'Termin „')+ev.title+'“ löschen?'))db.collection('events').doc(ev.id).delete().catch(()=>setStatus('Konnte nicht löschen.'));return}
-  openEv=openEv===occId?null:occId;renderCal();
+  {const on=card.dataset.on||null,same=openEv===occId&&(!on||!openDay||openDay===on);openEv=same?null:occId;openDay=same?null:on}renderCal();
 });
 function renderNewWho(){$('e-who').innerHTML=PEOPLE.map(p=>`<button aria-pressed="${newWho.has(p[0])}" data-nw="${p[0]}" style="--pc:${p[1]}"><span class="ck"></span>${p[0]}</button>`).join('')}
 $('e-who').onclick=e=>{const b=e.target.closest('[data-nw]');if(!b)return;newWho.has(b.dataset.nw)?newWho.delete(b.dataset.nw):newWho.add(b.dataset.nw);newWho.touched=true;renderNewWho()};
 $('e-title').addEventListener('input',()=>{if(!newWho.touched){newWho=new Set(guess($('e-title').value));renderNewWho()}});
-$('e-date').value=ymd(today);
+// Startdatum setzen; das Enddatum wandert mit, die Dauer bleibt gleich
+let formStart='';
+function syncEnd(){const d=$('e-date').value,n=$('e-dend');if(!d)return;
+  n.value=formStart&&n.value>formStart?ymd(addDays(parse(d),dayNo(n.value)-dayNo(formStart))):d;formStart=d;n.min=d;spanInfo()}
+function setFormDate(d){$('e-date').value=d;syncEnd()}
+function spanInfo(){const d=$('e-date').value,z=$('e-dend').value,on=d&&z&&z!==d;$('e-span').hidden=!on;if(on)$('e-span').textContent=z<d?'Das Ende liegt vor dem Beginn.':(dayNo(z)-dayNo(d)+1)+' Tage, '+(n=>n===1?'1 Übernachtung':n+' Übernachtungen')(dayNo(z)-dayNo(d))}
+$('e-date').addEventListener('change',syncEnd);$('e-dend').addEventListener('change',()=>{$('e-st').textContent='';spanInfo()});
+setFormDate(ymd(today));
 let editId=null;
 function splitNote(n){const m=String(n||'').match(/^bis (\d{1,2}:\d{2})(?: · )?(.*)$/);return m?{end:m[1].padStart(5,'0'),rest:m[2]}:{end:'',rest:String(n||'')}}
 function editUi(on){$('add-h').textContent=on?'Termin bearbeiten':'+ Termin eintragen';$('e-save').textContent=on?'Änderungen speichern':'Speichern';$('e-cancel').hidden=!on}
-function resetForm(){editId=null;editUi(false);$('e-title').value='';$('e-time').value='';$('e-end').value='';$('e-place').value='';$('e-note').value='';$('e-rep').value='';$('e-car').checked=false;newWho=new Set();newWho.touched=false;renderNewWho()}
+function resetForm(){editId=null;$('e-dend').value=$('e-date').value;spanInfo();editUi(false);$('e-title').value='';$('e-time').value='';$('e-end').value='';$('e-place').value='';$('e-note').value='';$('e-rep').value='';$('e-car').checked=false;newWho=new Set();newWho.touched=false;renderNewWho()}
 function startEdit(ev){
   editId=ev.id;const n=splitNote(ev.note);
-  $('e-title').value=ev.title||'';$('e-date').value=ev.date||'';$('e-time').value=ev.time||'';$('e-end').value=n.end;$('e-place').value=ev.place||'';$('e-note').value=n.rest;
+  $('e-title').value=ev.title||'';$('e-date').value=formStart=ev.date||'';$('e-dend').min=formStart;$('e-dend').value=isMulti(ev)?ev.end:formStart;spanInfo();$('e-time').value=ev.time||'';$('e-end').value=ev.endTime||n.end;$('e-place').value=ev.place||'';$('e-note').value=n.rest;
   const sel=$('e-rep');[...sel.querySelectorAll('[data-cur]')].forEach(o=>o.remove());
   if(ev.rrule&&![...sel.options].some(o=>o.value===ev.rrule)){const o=document.createElement('option');o.value=ev.rrule;o.textContent='Wie bisher (wiederkehrend)';o.dataset.cur='1';sel.appendChild(o)}
   sel.value=ev.rrule||'';$('e-car').checked=!!ev.car;newWho=new Set(ev.persons||[]);newWho.touched=true;renderNewWho();
@@ -667,9 +707,11 @@ function startEdit(ev){
 $('e-cancel').onclick=()=>{resetForm();$('e-st').textContent='';$('addbox').open=false};
 $('e-save').onclick=async()=>{
   const title=$('e-title').value.trim(),date=$('e-date').value;if(!title||!date||!db)return;
+  const dend=$('e-dend').value||date;if(dend<date){$('e-st').textContent='Das Ende liegt vor dem Beginn. Bitte das Datum bei „Bis“ prüfen.';return}
+  const multi=dend>date;
   if(editId){
     const time=$('e-time').value||'',endT=$('e-end').value||'',rest=$('e-note').value.trim().slice(0,200);
-    const patch={title:title.slice(0,120),date,time,place:$('e-place').value.trim().slice(0,120),note:(endT&&time?'bis '+endT+(rest?' · '+rest:''):rest),persons:newWho.size?[...newWho]:guess(title),rrule:$('e-rep').value||'',car:$('e-car').checked};
+    const patch={title:title.slice(0,120),date,time,end:multi?dend:'',endTime:multi?endT:'',place:$('e-place').value.trim().slice(0,120),note:(endT&&time&&!multi?'bis '+endT+(rest?' · '+rest:''):rest),persons:newWho.size?[...newWho]:guess(title),rrule:$('e-rep').value||'',car:$('e-car').checked};
     $('e-save').disabled=true;$('e-st').textContent='Speichere …';
     try{await db.collection('events').doc(editId).update(patch);$('e-st').textContent='Geändert.';resetForm();setTimeout(()=>{$('addbox').open=false;$('e-st').textContent=''},1500)}
     catch(er){$('e-st').textContent='Konnte nicht speichern.'}
@@ -679,14 +721,14 @@ $('e-save').onclick=async()=>{
   const wantG=mcp&&!$('gc-row').hidden&&$('e-gcal').checked;
   $('e-save').disabled=true;$('e-st').textContent='Speichere …';
   let ref;
-  const rr=$('e-rep').value,car=$('e-car').checked;try{ref=await db.collection('events').add({title:title.slice(0,120),date,time,note:(()=>{const r=$('e-note').value.trim().slice(0,200);return endT&&time?'bis '+endT+(r?' · '+r:''):r})(),place,persons,source:'app',at:Date.now(),...(rr?{rrule:rr}:{}),...(car?{car:true}:{})})}
+  const rr=$('e-rep').value,car=$('e-car').checked;try{ref=await db.collection('events').add({title:title.slice(0,120),date,time,note:(()=>{const r=$('e-note').value.trim().slice(0,200);return endT&&time&&!multi?'bis '+endT+(r?' · '+r:''):r})(),place,persons,source:'app',at:Date.now(),...(multi?{end:dend,...(endT?{endTime:endT}:{})}:{}),...(rr?{rrule:rr}:{}),...(car?{car:true}:{})})}
   catch(er){$('e-save').disabled=false;$('e-st').textContent='Konnte nicht speichern ('+(er&&er.code||'Fehler')+').';return}
   let msg='Gespeichert.';
   if(wantG){
     try{
       let st,en,allDay=!time;
-      if(allDay){st=date+'T00:00:00';en=ymd(addDays(parse(date),1))+'T00:00:00'}
-      else{st=date+'T'+time+':00';let e2=endT&&endT>time?endT:null;if(!e2){const[h,mi]=time.split(':').map(Number);const x=new Date(2000,0,1,h+1,mi);e2=x.getDate()>1?'23:59':pad(x.getHours())+':'+pad(x.getMinutes())}en=date+'T'+e2+':00'}
+      if(allDay){st=date+'T00:00:00';en=ymd(addDays(parse(dend),1))+'T00:00:00'}
+      else{st=date+'T'+time+':00';let e2=endT&&endT>time?endT:null;if(!e2){const[h,mi]=time.split(':').map(Number);const x=new Date(2000,0,1,h+1,mi);e2=x.getDate()>1?'23:59':pad(x.getHours())+':'+pad(x.getMinutes())}en=multi?dend+'T'+(endT||'23:59')+':00':date+'T'+e2+':00'}
       await mcp.callTool('Google Calendar','create_event',{calendarId:GCAL,...(rr?{recurrenceData:['RRULE:'+rr]}:{}),summary:(car?'[Auto] ':'')+title.slice(0,120)+(persons.length&&!persons.includes('Familie')?' ('+persons.join(', ')+')':''),startTime:st,endTime:en,allDay,location:place||undefined,description:'Eingetragen über die Familien-App',notificationLevel:'NONE'});
       await ref.update({gcal:true});msg='Gespeichert, auch im Google Kalender „Family“.';
     }catch(er){const c=er&&er.code;msg='In der App gespeichert. Google Kalender: '+(c==='needs_reauth'?'Verbindung abgelaufen, bitte in claude.ai unter Einstellungen → Connectors neu verbinden.':c==='server_not_connected'?'ist in deinem Claude-Konto nicht verbunden.':c==='not_in_manifest'||c==='approval_required'?'nicht erlaubt. Beim nächsten Mal „Zulassen“ tippen.':c==='tool_error'?'hat abgelehnt (fehlt dir der Zugriff auf „Family“?).':c==='server_unavailable'||c==='upstream_error'?'keine Antwort. Bitte dort nachsehen, bevor du es nochmal versuchst.':'Fehler ('+(c||'unbekannt')+').')}
@@ -746,10 +788,10 @@ function renderHome(){renderHomeDiet();renderHomeClean();
   const t=ymd(today),tm=ymd(addDays(today,1));
   const m=todayMeal;
   $('h-meal').innerHTML=`<h2>Heute Abend</h2>`+(m?`<h3>${esc(m.title)}</h3><p>${esc(m.time?m.time+' Min.':'')}${m.note?' · '+esc(m.note):''}</p>`:`<h3>Noch nichts geplant</h3><p>Tippen und die Woche aus der Rezeptsammlung füllen</p>`);
-  const evs=allEv().filter(evMatches).filter(e=>onDay(e,t)||e.date===tm).sort((a,b)=>(a.date+(a.time||'00')).localeCompare(b.date+(b.time||'00')));
-  const td=evs.filter(e=>onDay(e,t)),mo=evs.filter(e=>e.date===tm);
-  const li=a=>a.map(e=>`<div class="mini" role="button" tabindex="0" data-open="${esc(e.virtual?'':e.id)}" data-d="${esc(e.date)}" style="--pc:${pcol((e.persons||[])[0])}"><b>${esc(e.time||'ganzt.')}</b><span>${esc(e.title)}${e.car&&carClash(e)?' <small style="color:var(--acc);font-weight:700">· Auto doppelt!</small>':''}</span><span class="who2">${(e.persons||[]).map(p=>`<i class="mav" style="--pc:${pcol(p)}">${ini(p)}</i>`).join('')}${e.car?`<i class="car${carClash(e)?' clash':''}" title="Auto wird gebraucht" aria-label="Auto wird gebraucht">${CAR}</i>`:''}</span></div>`).join('');
-  $('h-ev').innerHTML=`<h2>Termine heute${who!=='Alle'?' · '+esc(who):''}<a data-go="cal">Kalender</a></h2>`+(td.length?li(td):'<p class="status">Keine Termine heute.</p>')+(mo.length?`<h2 style="margin-top:12px">Morgen</h2>`+li(mo):'');
+  const evs=allEv().filter(evMatches).filter(e=>onDay(e,t)||e.date===tm||(isMulti(e)&&e.end===tm)).sort((a,b)=>(a.date+(a.time||'00')).localeCompare(b.date+(b.time||'00')));
+  const td=evs.filter(e=>onDay(e,t)),mo=evs.filter(e=>e.date===tm||(isMulti(e)&&e.end===tm));
+  const li=(a,on)=>a.map(e=>`<div class="mini" role="button" tabindex="0" data-open="${esc(e.virtual?'':e.id)}" data-d="${on}" style="--pc:${pcol((e.persons||[])[0])}"><b>${esc(evTime(e,on,'ganzt.'))}</b><span>${esc(e.title)}${isMulti(e)?` <small style="color:var(--mut);white-space:nowrap">· ${on===e.end?'letzter Tag':'bis '+esc(dShort(e.end))}</small>`:''}${e.car&&carClash(e)?' <small style="color:var(--acc);font-weight:700">· Auto doppelt!</small>':''}</span><span class="who2">${(e.persons||[]).map(p=>`<i class="mav" style="--pc:${pcol(p)}">${ini(p)}</i>`).join('')}${e.car?`<i class="car${carClash(e)?' clash':''}" title="Auto wird gebraucht" aria-label="Auto wird gebraucht">${CAR}</i>`:''}</span></div>`).join('');
+  $('h-ev').innerHTML=`<h2>Termine heute${who!=='Alle'?' · '+esc(who):''}<a data-go="cal">Kalender</a></h2>`+(td.length?li(td,t):'<p class="status">Keine Termine heute.</p>')+(mo.length?`<h2 style="margin-top:12px">Morgen</h2>`+li(mo,tm):'');
   const open=todos.filter(x=>!x.done&&tdMatch(x)).sort(sortTd),soon=open.filter(x=>x.due&&x.due<=tm),rest=open.filter(x=>!(x.due&&x.due<=tm));
   const show=[...soon,...rest].slice(0,5);
   $('h-todo').innerHTML=`<h2>Aufgaben${open.length?' · '+open.length+' offen':''}<a data-go="todo">Alle</a></h2>`+(show.length?`<div style="margin:0 -14px">${show.map(tdRow).join('')}</div>`:'<p class="status">Alles erledigt. Neue Aufgaben über den Plus-Knopf.</p>');
@@ -773,8 +815,8 @@ document.querySelector('#v-shop .seg').addEventListener('click',e=>{const b=e.ta
 $('v-home').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-open]'))e.target.click()});
 $('v-home').addEventListener('click',async e=>{
   const mo=e.target.closest('[data-open]');
-  if(mo){selDay=mo.dataset.d;const d=parse(selDay);calMonth=new Date(d.getFullYear(),d.getMonth(),1);calMode='month';$('e-date').value=selDay;
-    const id=mo.dataset.open,occ=id&&!events.some(x=>x.id===id)?null:id;openEv=id?allEv().find(x=>x.id===id||x.id===id+'@'+selDay)?.id||id:null;setTab('cal');renderCal();
+  if(mo){selDay=mo.dataset.d;const d=parse(selDay);calMonth=new Date(d.getFullYear(),d.getMonth(),1);calMode='month';setFormDate(selDay);
+    const id=mo.dataset.open,occ=id&&!events.some(x=>x.id===id)?null:id;openEv=id?allEv().find(x=>x.id===id||x.id===id+'@'+selDay)?.id||id:null;openDay=null;setTab('cal');renderCal();
     setTimeout(()=>{const c=document.querySelector(`#cal [data-ev="${CSS.escape(openEv||'')}"]`)||$('cal');c.scrollIntoView({block:'center'})},60);return}
   const g=e.target.closest('[data-go]');
   if(g){const k=g.dataset.go;if(k==='cal')setTab('cal');else{setList(k);setTab('shop')}return}
